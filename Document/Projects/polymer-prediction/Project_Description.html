@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Jingkai LAN’s entry in the NeurIPS 2025 Kaggle competition. Molecular features and LightGBM predict five polymer properties from SMILES, with separate models for partially labeled data.">
+<title>NeurIPS Open Polymer Prediction 2025 | Jingkai LAN</title>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+<script defer src="../../../visitor-map.js"></script>
+<link rel="stylesheet" href="../project-description.css">
+</head>
+<body>
+<nav class="page-nav" aria-label="Project navigation">
+<a href="../../../index.html#polymer-prediction">← Projects</a>
+<a href="#background">Background</a>
+<a href="#data">Data</a>
+<a href="#models">Models</a>
+<a href="#results">Results</a>
+<a href="#implementation">Notebook</a>
+<a href="Code_Sample_Polymer_Prediction.html">Code Sample</a>
+</nav>
+<header class="hero"><div class="wrap">
+<p class="eyebrow">Kaggle competition · June – September 2025</p>
+<h1>NeurIPS Open Polymer Prediction 2025</h1>
+<p class="subtitle">Predicting five material properties from the chemical structure of a polymer’s repeating unit.</p>
+<div class="meta">
+<p>Jingkai LAN</p>
+<p>NeurIPS 2025 Competition Track · University of Notre Dame</p>
+</div>
+<div class="actions">
+<a class="btn" href="Code_Sample_Polymer_Prediction.html">View code sample</a>
+<a class="btn secondary" target="_blank" rel="noopener" href="https://www.kaggle.com/competitions/neurips-open-polymer-prediction-2025">Competition</a>
+<a class="btn secondary" download href="svm-base-polymer-prediction.ipynb">Download notebook</a>
+</div>
+</div></header>
+<main>
+<section id="background"><div class="wrap">
+<p class="kicker">Research context</p>
+<h2>What can a repeating unit tell us about a polymer?</h2>
+<p>Choosing a polymer for an application often means balancing several properties. A material might need to conduct heat while remaining light, for example. Molecular dynamics simulations can estimate these properties, but running a simulation for every candidate takes time.</p>
+<p>The competition provided a compact description of each polymer’s repeating unit as a SMILES string. The five targets describe thermal behavior (glass transition temperature and thermal conductivity), packing (density and fractional free volume), and chain dimensions (radius of gyration). I used the same molecular features for all five tasks and trained a separate model for each property.</p>
+</div></section>
+
+<section class="alt" id="data"><div class="wrap">
+<p class="kicker">Methods · Data preparation</p>
+<h2>Making use of incomplete property records</h2>
+<p>A polymer with a known density might have no recorded glass transition temperature. Requiring all five values would discard useful examples. I kept one table of structures and trained each model on the rows with a value for its target.</p>
+<h3>Matching structures across sources</h3>
+<p>I used RDKit to convert equivalent SMILES strings to a common form, then matched the competition records to supplementary datasets. I averaged repeated values within each external source and converted temperatures reported in kelvin to degrees Celsius. Where the same polymers appeared in both sources, I estimated the mean difference for that property and adjusted the external values accordingly.</p>
+<p>For a polymer already in the table, the merge filled gaps and preserved its existing values. A new structure received a new row. The extra sources contributed <strong>2,275 property values</strong> across four of the five targets, bringing the combined training table to <strong>10,080 rows</strong>.</p>
+<figure class="data-figure" aria-labelledby="coverage-title">
+<h3 id="coverage-title">Available training labels by property</h3>
+<div class="legend"><span><span class="key original"></span>Original</span><span><span class="key added"></span>Added from supplements</span></div>
+<div class="coverage">
+<span><abbr title="Glass transition temperature">Tg</abbr></span>
+<div class="track" role="img" aria-label="Glass transition temperature had 511 original values and 650 additional values"><span class="original" style="width:6.3875%"></span><span class="added" style="width:8.1250%"></span></div>
+<span class="total">1,161 <small>(+650)</small></span>
+<span><abbr title="Fractional free volume">FFV</abbr></span>
+<div class="track" role="img" aria-label="Fractional free volume had 7,030 original values and 862 additional values"><span class="original" style="width:87.8750%"></span><span class="added" style="width:10.7750%"></span></div>
+<span class="total">7,892 <small>(+862)</small></span>
+<span><abbr title="Thermal conductivity">Tc</abbr></span>
+<div class="track" role="img" aria-label="Thermal conductivity had 737 original values and 129 additional values"><span class="original" style="width:9.2125%"></span><span class="added" style="width:1.6125%"></span></div>
+<span class="total">866 <small>(+129)</small></span>
+<span><abbr title="Density">Density</abbr></span>
+<div class="track" role="img" aria-label="Density had 613 original values and 634 additional values"><span class="original" style="width:7.6625%"></span><span class="added" style="width:7.9250%"></span></div>
+<span class="total">1,247 <small>(+634)</small></span>
+<span><abbr title="Radius of gyration">Rg</abbr></span>
+<div class="track" role="img" aria-label="Radius of gyration had 614 original values and 0 additional values"><span class="original" style="width:7.6750%"></span><span class="added" style="width:0.0000%"></span></div>
+<span class="total">614 <small>(+0)</small></span>
+</div>
+<figcaption>Each bar counts rows with a value for that property. The number in parentheses gives the increase after merging. A row can contribute to several models.</figcaption>
+</figure>
+<p>Glass transition temperature (Tg) had the largest relative increase. Supplementary data more than doubled the available labels, from 511 to 1,161. The radius of gyration (Rg) model used the original 614 labels.</p>
+</div></section>
+
+<section id="models"><div class="wrap">
+<p class="kicker">Methods · Modeling</p>
+<h2>From molecular structure to five predictions</h2>
+<div class="method"><h3>1. Describe each repeating unit</h3>
+<p>RDKit generated molecular descriptors and two kinds of fingerprints. Morgan fingerprints describe the neighborhoods around atoms. Atom-pair fingerprints record pairs of atom types and the number of bonds separating them. I also represented the repeating unit as a graph and calculated its diameter, mean shortest path length, and number of independent cycles.</p>
+<p>A ring, for example, changes both the local environments of its atoms and the paths between them. The LightGBM input combined the descriptors, two 2,048-bit fingerprints, and the three graph measurements into <strong>4,316 features</strong> per structure.</p></div>
+<div class="method"><h3>2. Fit a model for each property</h3>
+<p>I prepared feature sets for XGBoost and LightGBM. The recorded run used LightGBM with separate settings for each target. I checked the settings with five-fold cross-validation, then trained ten models per property, holding out a different fold each time. Validation error determined when to stop training.</p></div>
+<div class="method"><h3>3. Average the fold predictions</h3>
+<p>For each test polymer, I averaged the ten predictions for each property. The submission contained one row per polymer ID with all five predicted values.</p></div>
+</div></section>
+
+<section class="alt" id="results"><div class="wrap">
+<p class="kicker">Results</p>
+<h2>Validation errors and competition ranking</h2>
+<p>My entry placed in the <strong>top third of the final Kaggle leaderboard</strong>. In local ten-fold cross-validation, the LightGBM models achieved a weighted mean absolute error (wMAE) of <strong>0.03790</strong>.</p>
+<div class="table-scroll"><table class="metrics">
+<caption>Mean absolute error (MAE) across ten LightGBM validation folds, in each property’s original units.</caption>
+<thead><tr><th scope="col">Property</th><th scope="col" class="number">Labels</th><th scope="col" class="number">MAE</th></tr></thead>
+<tbody>
+<tr><th scope="row">Glass transition temperature (Tg)</th><td class="number">1,161</td><td class="number">34.94135</td></tr>
+<tr><th scope="row">Fractional free volume (FFV)</th><td class="number">7,892</td><td class="number">0.00526</td></tr>
+<tr><th scope="row">Thermal conductivity (Tc)</th><td class="number">866</td><td class="number">0.02921</td></tr>
+<tr><th scope="row">Density</th><td class="number">1,247</td><td class="number">0.03650</td></tr>
+<tr><th scope="row">Radius of gyration (Rg)</th><td class="number">614</td><td class="number">1.50263</td></tr>
+</tbody></table></div>
+<p>These properties have different units and ranges. For instance, the mean absolute error for Tg was about 35 °C, while fractional free volume is a dimensionless fraction. The local weighted score accounts for both the range of each property and how often it appears in the training table.</p>
+<details><summary>How the notebook calculates the local score</summary>
+<p class="note">For each property, the notebook divides the mean absolute error (MAE) by the training range. It combines those scaled errors with weights proportional to the inverse square root of the number of available labels, then averages the scores over ten folds. This uses the merged training table. Kaggle evaluated the competition submission separately.</p></details>
+</div></section>
+
+<section id="implementation"><div class="wrap">
+<p class="kicker">Code and documentation</p>
+<h2>From the training table to the submission</h2>
+<p>Separating the five regression tasks made it possible to use partial records throughout the project. For a new candidate, the workflow computes its molecular features once and produces predictions for all five properties. These estimates can help prioritize polymers for more detailed simulations.</p>
+<p>The code sample follows the data merge, feature generation, model fitting, validation, and submission steps. The original notebook includes the saved LightGBM outputs and an alternative XGBoost implementation.</p>
+<div class="actions"><a class="btn" href="Code_Sample_Polymer_Prediction.html">Open Code Sample</a><a class="btn secondary" download href="svm-base-polymer-prediction.ipynb">Download original notebook</a><a class="btn secondary" target="_blank" rel="noopener" href="https://www.kaggle.com/competitions/neurips-open-polymer-prediction-2025">Competition on Kaggle</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p>Jingkai LAN · Open Polymer Prediction · NeurIPS 2025</p>
+<p><a href="../../../index.html#polymer-prediction">Return to projects</a></p>
+</div></footer>
+</body>
+</html>

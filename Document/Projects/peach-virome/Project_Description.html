@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An undergraduate thesis at Shihezi University on the diversity of viruses and viroids in peach leaves from five orchards in Shihezi, Xinjiang.">
+<title>Peach virome in Xinjiang | Jingkai LAN</title>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+<script defer src="../../../visitor-map.js"></script>
+<link rel="stylesheet" href="../project-description.css">
+</head>
+<body>
+<nav class="page-nav" aria-label="Project navigation">
+<a href="../../../index.html#peach-virome">← Projects</a>
+<a href="#background">Background</a>
+<a href="#methods">Methods</a>
+<a href="#results">Results</a>
+<a href="#variation">Genetic diversity</a>
+<a href="#significance">Significance</a>
+<a href="../../Paper/Peach_Virome_Xinjiang.pdf">Thesis</a>
+</nav>
+<header class="hero"><div class="wrap">
+<p class="eyebrow">Bachelor’s thesis · Shihezi University · November 2021 – August 2022</p>
+<h1>Virus and viroid diversity in peach orchards in Xinjiang, China</h1>
+<p class="subtitle">An RNA sequencing survey of flat peach trees in five orchards near Shihezi.</p>
+<div class="meta">
+<p><strong>Jingkai LAN</strong>, Yinying Zheng, Baiming Cui</p>
+<p>College of Life Sciences · Shihezi University</p>
+</div>
+<div class="actions">
+<a class="btn" href="../../Paper/Peach_Virome_Xinjiang.pdf">Read thesis (PDF)</a>
+<a class="btn secondary" href="#results">Compare the orchards</a>
+</div>
+</div></header>
+<main>
+<section id="background"><div class="wrap">
+<p class="kicker">Research context</p>
+<h2>Why look beyond a single virus?</h2>
+<p>Leaves from peach orchards around Shihezi showed a range of symptoms, including yellow mottling, reddish patches, curling, and small holes. Several viruses can produce similar symptoms, and a single tree can carry more than one. A leaf’s appearance alone gives little indication of which viruses are present.</p>
+<p>For my bachelor’s thesis, I studied the viruses and viroids found in flat peach trees (<em>Prunus persica</em> var. <em>compressa</em>). I wanted to know which ones occurred together and how much their sequences varied within and between orchards.</p>
+<figure class="leaves">
+<a href="figures/Peach_leaves.jpg" target="_blank" rel="noopener"><img src="figures/Peach_leaves.jpg" width="674" height="475" alt="Four field photographs of flat peach leaves showing patches of discoloration and changes in leaf shape." loading="lazy"></a>
+<figcaption>Leaves from the Shihezi survey. The photographs document the symptoms that motivated the study. Figure 1 of the thesis.</figcaption>
+</figure>
+</div></section>
+
+<section class="alt" id="methods"><div class="wrap">
+<p class="kicker">Methods</p>
+<h2>Comparing RNA profiles across five orchards</h2>
+<div class="method"><h3>1. Keep the orchard as the unit of comparison</h3>
+<p>We collected 23 samples of symptomatic leaves. Each sample comprised four leaves from a single tree. We grouped samples by orchard, producing five pooled RNA datasets named Tao1 through Tao5. Each profile therefore represents the trees sampled together in one orchard.</p></div>
+<div class="method"><h3>2. Identify viruses and viroids in the pooled data</h3>
+<p>The analysis distinguished RNA from the peach host from other sequences in the samples. We compared assembled sequences with reference records and reviewed the support for each match across its reference genome. Of 142,556 assembled sequences, or contigs, 369 matched viruses or viroids.</p>
+<p>Two measures helped interpret each match. Relative abundance described how much of the sequencing data corresponded to a given agent. Coverage described how much of its reference sequence was represented. Together they provided a picture of both common and less abundant members of the peach virome.</p></div>
+<div class="method"><h3>3. Compare related sequences</h3>
+<p>We used phylogenetic trees to compare sequences from Shihezi with one another and with published sequences from other regions. For viruses, the comparisons focused mainly on the gene encoding the coat protein. For peach latent mosaic viroid, we compared whole viroid sequences.</p></div>
+</div></section>
+
+<section id="results"><div class="wrap">
+<p class="kicker">Results</p>
+<h2>Nine viruses and two viroids across five orchards</h2>
+<p>Apple chlorotic leaf spot virus (ACLSV) and peach latent mosaic viroid (PLMVd) appeared in all five pools. In Tao5 they were the only two detected. The other four orchard pools each contained between seven and ten viruses and viroids.</p>
+<figure class="data-figure composition" aria-labelledby="orchard-title">
+<h3 id="orchard-title">Detections by orchard</h3>
+<div class="legend"><span><span class="detected" role="img" aria-label="Detected"></span> Detected</span><span><span class="missing" role="img" aria-label="Not detected">–</span> Not detected</span></div>
+<table aria-labelledby="orchard-title">
+<thead><tr><th scope="col">Agent</th><th scope="col">Tao1</th><th scope="col">Tao2</th><th scope="col">Tao3</th><th scope="col">Tao4</th><th scope="col">Tao5</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span class="name">Apple chlorotic leaf spot virus</span><abbr class="abbr" title="Apple chlorotic leaf spot virus">ACLSV</abbr></th><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td></tr>
+<tr><th scope="row"><span class="name">Peach latent mosaic viroid</span><abbr class="abbr" title="Peach latent mosaic viroid">PLMVd</abbr></th><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td></tr>
+<tr><th scope="row"><span class="name">Asian prunus virus 2</span><abbr class="abbr" title="Asian prunus virus 2">APV2</abbr></th><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+<tr><th scope="row"><span class="name">Nectarine stem pitting-associated virus</span><abbr class="abbr" title="Nectarine stem pitting-associated virus">NSPaV</abbr></th><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+<tr><th scope="row"><span class="name">Peach-associated luteovirus</span><abbr class="abbr" title="Peach-associated luteovirus">PaLV</abbr></th><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+<tr><th scope="row"><span class="name">Plum bark necrosis and stem pitting-associated virus</span><abbr class="abbr" title="Plum bark necrosis and stem pitting-associated virus">PBNSPaV</abbr></th><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+<tr><th scope="row"><span class="name">Hop stunt viroid</span><abbr class="abbr" title="Hop stunt viroid">HSVd</abbr></th><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+<tr><th scope="row"><span class="name">Cherry green ring mottle virus</span><abbr class="abbr" title="Cherry green ring mottle virus">CGRMV</abbr></th><td><span class="missing" role="img" aria-label="Not detected">–</span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+<tr><th scope="row"><span class="name">Mume virus A</span><abbr class="abbr" title="Mume virus A">MuV A</abbr></th><td><span class="missing" role="img" aria-label="Not detected">–</span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+<tr><th scope="row"><span class="name">Prunus necrotic ringspot virus</span><abbr class="abbr" title="Prunus necrotic ringspot virus">PNRSV</abbr></th><td><span class="missing" role="img" aria-label="Not detected">–</span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+<tr><th scope="row"><span class="name">Little cherry virus 1</span><abbr class="abbr" title="Little cherry virus 1">LCV1</abbr></th><td><span class="missing" role="img" aria-label="Not detected">–</span></td><td><span class="detected" role="img" aria-label="Detected"></span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td><td><span class="missing" role="img" aria-label="Not detected">–</span></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td>7</td><td>9</td><td>10</td><td>10</td><td>2</td></tr></tfoot>
+</table>
+<figcaption>Each column represents one orchard pool. A dot indicates a nonzero abundance in <a href="../../Paper/Peach_Virome_Xinjiang.pdf#page=5">Table 2 of the thesis</a>. The three RNA segments of Prunus necrotic ringspot virus count as one virus.</figcaption>
+</figure>
+<details><summary>Virus and viroid abbreviations</summary><ul class="sources"><li><strong>ACLSV</strong> · Apple chlorotic leaf spot virus</li>
+<li><strong>PLMVd</strong> · Peach latent mosaic viroid</li>
+<li><strong>APV2</strong> · Asian prunus virus 2</li>
+<li><strong>NSPaV</strong> · Nectarine stem pitting-associated virus</li>
+<li><strong>PaLV</strong> · Peach-associated luteovirus</li>
+<li><strong>PBNSPaV</strong> · Plum bark necrosis and stem pitting-associated virus</li>
+<li><strong>HSVd</strong> · Hop stunt viroid</li>
+<li><strong>CGRMV</strong> · Cherry green ring mottle virus</li>
+<li><strong>MuV A</strong> · Mume virus A</li>
+<li><strong>PNRSV</strong> · Prunus necrotic ringspot virus</li>
+<li><strong>LCV1</strong> · Little cherry virus 1</li></ul></details>
+<p>PLMVd had the highest relative abundance in every pool. Other detections varied across orchards. For example, little cherry virus 1 appeared only in Tao2, while cherry green ring mottle virus appeared in Tao2, Tao3, and Tao4.</p>
+</div></section>
+
+<section class="alt" id="variation"><div class="wrap">
+<p class="kicker">Results · Phylogenetic analysis</p>
+<h2>Different variants within the same orchard</h2>
+<p>ACLSV appeared in every orchard, but its sequences did not all group together by location. Two sequences from Tao3 illustrate this pattern. In the tree below, NODE 65 clusters with a sequence from Tao2, while NODE 66 clusters with one from Tao4. Both Tao3 sequences are marked with green triangles.</p>
+<figure>
+<a href="figures/ACLSV_PLMVd_phylogeny.jpg" target="_blank" rel="noopener"><img src="figures/ACLSV_PLMVd_phylogeny.jpg" width="1153" height="599" alt="Two phylogenetic trees. The two green triangles for Tao3 occur on separate branches of the apple chlorotic leaf spot virus tree. In the viroid tree, Tao5 and Tao1 cluster together." loading="lazy"></a>
+<figcaption>Figure 6 of the thesis. Panel A compares ACLSV coat protein gene sequences. Panel B compares PLMVd genomes. Colored triangles mark sequences from the five orchard pools. Select the figure to enlarge it.</figcaption>
+</figure>
+<p>Panel B shows a different relationship. The PLMVd sequences TAO5-1 and TAO1-2 are closely related even though the two orchard pools differed in the total number of agents detected.</p>
+</div></section>
+
+<section id="significance"><div class="wrap">
+<p class="kicker">Project significance</p>
+<h2>A regional record of peach virus diversity</h2>
+<p>The survey documents which viruses and viroids occurred together in the sampled orchards. It also shows why counting species tells only part of the story. Orchards that shared the same virus could contain different combinations of its variants. The profiles and sequence comparisons provide a reference for future surveys of peach trees in Xinjiang.</p>
+<h3>Bachelor’s thesis</h3>
+<p class="sources">Jingkai Lan, Yinying Zheng, and Baiming Cui. <em>Determination of the peach virome by high-throughput sequencing and peach virus detection in Xinjiang, China.</em> College of Life Sciences, Shihezi University.</p>
+<div class="actions"><a class="btn" href="../../Paper/Peach_Virome_Xinjiang.pdf">Read thesis (PDF)</a><a class="btn secondary" href="../../Paper/Peach_Virome_Xinjiang.pdf#page=5">View Table 2</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p>Jingkai LAN · Bachelor’s thesis · Shihezi University</p>
+<p><a href="../../../index.html#peach-virome">Return to projects</a></p>
+</div></footer>
+</body>
+</html>

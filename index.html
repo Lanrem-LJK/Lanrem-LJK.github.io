@@ -10,11 +10,10 @@
 
   <!-- Leaflet CSS (via jsDelivr CDN) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
-
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+  <script defer src="visitor-map.js"></script>
   <style>
     body { font-family: "Helvetica Neue", Arial, sans-serif; margin: 0; padding: 0; background-color: #f9fafb; color: #333; }
     .container { max-width: 900px; margin: 0 auto; padding: 60px 20px; display: flex; gap: 40px; align-items: flex-start; }
@@ -32,8 +31,12 @@
     .project { display: flex; gap: 30px; align-items: flex-start; margin-top: 30px; }
     .project-gif img { width: 260px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,.08); }
     .project-content h3 { margin: 0 0 10px; font-size: 1.25rem; color: #1e3a8a; }
-    .project-content h3 a { color: inherit;text-decoration: none;pointer-events: none;cursor: default; }
+    .project-content h3 a { color: inherit; text-decoration: none; }
+    .project-content h3 a[href="#"] { pointer-events: none; cursor: default; }
     .project-content h3 a:hover { text-decoration: underline; }
+    .project[id] { scroll-margin-top: 28px; }
+    .project-content { min-width: 0; }
+    .project-gif img.cover { display: block; height: auto; padding: 10px 13px; box-sizing: border-box; background: #fff; }
     .project-buttons { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
     .btn { display: inline-block; padding: 6px 14px; background: #2563eb; color: #fff; border-radius: 4px; font-size: .9rem; font-weight: 600; text-decoration: none; transition: background .2s; }
     .btn:hover { background: #1d4ed8; }
@@ -44,7 +47,7 @@
     .carousel img{width: 260px;display:none;transition:opacity .6s ease-in-out;} 
     .carousel img.active{display:block;} 
     #map { width: 100%; height: 500px; margin-top: 40px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,.1); }
-    @media (max-width: 640px) { .container{flex-direction:column;align-items:center;} .photo{margin-bottom:20px;} .project{flex-direction:column;} .project-gif img{width:100%;} .collab-logos img{height:60px;} #map{height:400px;} }
+    @media (max-width: 640px) { .container{flex-direction:column;align-items:center;} .photo{margin-bottom:20px;} .project{flex-direction:column;} .project-gif{width:100%;} .project-gif img{width:100%;} .collab-logos img{height:60px;} #map{height:400px;} }
 
   </style>
 </head>
@@ -74,7 +77,7 @@
   <hr style="border:0;height:1px;background:#e5e7eb;margin:0;" />
 
   <!-- ===== 项目展示 ===== -->
-  <section class="project-section">
+  <section class="project-section" id="projects">
     <h2>Projects</h2>
 
     <div class="project">
@@ -93,14 +96,15 @@
       </div>
     </div>
 
-    <div class="project">
+    <div class="project" id="polymer-prediction">
       <div class="project-gif"><img src="Figs/Polymer_Prediction.svg" alt="Polymer SMILES converted into molecular features to predict five material properties" /></div>
       <div class="project-content">
-        <h3><a href="#" target="_blank">NeurIPS - Open Polymer Prediction 2025</a></h3>
+        <h3><a href="Document/Projects/polymer-prediction/Project_Description.html">NeurIPS - Open Polymer Prediction 2025</a></h3>
         <p><em>Kaggle competition, June - September 2025</em></p>
         <p><strong>Jingkai LAN</strong></p>
         <p>Developed a machine learning workflow to predict five polymer properties directly from SMILES representations: glass transition temperature, fractional free volume, thermal conductivity, density, and radius of gyration. Integrated public supplementary data, generated RDKit molecular descriptors, fingerprints, and graph features, and explored XGBoost and LightGBM with cross-validation and fold ensembling. Ranked in the <strong>top third of the final leaderboard</strong>.</p>
         <div class="project-buttons">
+          <a class="btn" href="Document/Projects/polymer-prediction/Project_Description.html">Project Description</a>
           <a class="btn" href="Document/Projects/polymer-prediction/Code_Sample_Polymer_Prediction.html">Code Sample</a>
           <a class="btn" href="https://www.kaggle.com/competitions/neurips-open-polymer-prediction-2025" target="_blank" rel="noopener">Competition</a>
         </div>
@@ -120,6 +124,34 @@
         <p>Leverages nearly five years of BTC/USDT perpetual futures price data. Historical price data were pre-processed into tokenized sequences and used to train on the BERT base model with adapters. The resulting classifier predicts significant price movements (absolute change > 0.5%) within the next 30 minutes. Evaluated through five-fold cross-validation and voting, the model achieved 69.9% accuracy, 94.5% precision, and 70.1% recall on the test set (containing five months of data).</p>
       </div>
     </div>
+
+    <div class="project" id="peach-virome">
+      <div class="project-gif"><img class="cover" src="Figs/Peach_Virome.webp" width="1402" height="1122" loading="lazy" alt="A flat peach and mottled leaves beside a magnified RNA strand" /></div>
+      <div class="project-content">
+        <h3><a href="Document/Projects/peach-virome/Project_Description.html">Virus and viroid diversity in peach orchards in Xinjiang, China</a></h3>
+        <p><em>B.Sc. Thesis, Shihezi University, November 2021 - August 2022</em></p>
+        <p><strong>Jingkai LAN</strong>, Yinying Zheng, Baiming Cui</p>
+        <p>To study viral diversity in flat peach trees, we analyzed RNA sequencing data from 23 leaf samples pooled by orchard in Shihezi, Xinjiang. We identified nine viruses and two viroids across five orchards. Apple chlorotic leaf spot virus appeared in all five, and phylogenetic analysis revealed distinct variants within the same orchard.</p>
+        <div class="project-buttons">
+          <a class="btn" href="Document/Projects/peach-virome/Project_Description.html">Project Description</a>
+          <a class="btn" href="Document/Paper/Peach_Virome_Xinjiang.pdf" target="_blank" rel="noopener">Thesis (PDF)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project" id="common-pipistrelle">
+      <div class="project-gif"><img class="cover" src="Figs/Common_Pipistrelle.webp" width="1402" height="1122" loading="lazy" alt="A common pipistrelle in flight beside a DNA double helix" /></div>
+      <div class="project-content">
+        <h3><a href="Document/Projects/common-pipistrelle/Project_Description.html">Identifying the common pipistrelle bat in Xinjiang, China</a></h3>
+        <p><em>Undergraduate research, Shihezi University, November 2020 - August 2021</em></p>
+        <p>Shamshidin Abduriyim, Tuerxunpaxia Kasimu, <strong>Jing-Kai LAN</strong>, Zi-Li Pu, Jin-Long Bai, You-Cai Wang</p>
+        <p>Several pipistrelle species look alike, leaving earlier records of the common pipistrelle in Xinjiang uncertain. We studied six bats that died naturally in Shihezi. Body and wing measurements and comparisons of two mitochondrial genes identified the specimens as <em>Pipistrellus pipistrellus</em>, confirming the species’ presence in the region. The study appeared in <em>Mammalia</em> in 2022.</p>
+        <div class="project-buttons">
+          <a class="btn" href="Document/Projects/common-pipistrelle/Project_Description.html">Project Description</a>
+          <a class="btn" href="https://www.degruyterbrill.com/document/doi/10.1515/mammalia-2021-0045/html" target="_blank" rel="noopener">Paper</a>
+        </div>
+      </div>
+    </div>
   </section>
 
   <hr style="border:0;height:1px;background:#e5e7eb;margin:0;" />
@@ -133,15 +165,11 @@
   <!-- ===== 世界访客地图 ===== -->
   <section style="max-width:900px;margin:0 auto;padding:0 20px 60px;">
     <h2>Visitor Map</h2>
-    <p style="font-size:.9rem;color:#555;">Each dot marks a unique visit (based on IP &amp; coarse geo‑location). Data are stored anonymously in Firebase Realtime Database. </p>
+    <p style="font-size:.9rem;color:#555;">Dots show approximate visitor locations across the homepage, project descriptions, and code samples. Visits from the same IP address share one dot. Locations are estimated by ipapi.co and stored in Firebase.</p>
     <div id="map"></div>
   </section>
 
-  <!-- Leaflet JS -->
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-
   <script>
-
     /* ===== 简易轮播逻辑 ===== */
     document.querySelectorAll('.carousel').forEach(carousel => {
       const slides = carousel.querySelectorAll('img');
@@ -155,91 +183,6 @@
         slides[index].classList.add('active');
       }, 2500);
     });
-
-    /* ---------------- Firebase INITIALISATION (真实配置) ---------------- */
-    const firebaseConfig = {
-      apiKey: "AIzaSyDNEtRx0IQpgQ7MUq_5UvvFY9Np7BW0eeI",
-      authDomain: "lanrem-ljk.firebaseapp.com",
-      databaseURL: "https://lanrem-ljk-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "lanrem-ljk",
-      storageBucket: "lanrem-ljk.appspot.com",
-      messagingSenderId: "182202252009",
-      appId: "1:182202252009:web:06bfbf04bf7a36c5040e78",
-      measurementId: "G-FSZ9EBDE30"
-    };
-
-    let db = null;
-    try {
-      const app = firebase.initializeApp(firebaseConfig);
-      // 如果 Analytics SDK 加载成功则初始化
-      if (firebase.analytics) firebase.analytics();
-      db = firebase.database();
-    } catch (e) {
-      console.warn('[Firebase] init failed:', e);
-    }
-
-    /* ---------------- Leaflet MAP ---------------- */
-    const map = L.map('map').setView([20, 0], 2);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-    }).addTo(map);
-
-    function addMarker(lat, lon) {
-      L.circleMarker([lat, lon], {
-        radius: 5,
-        fillColor: '#2563eb',
-        color: '#1d4ed8',
-        weight: 1,
-        opacity: 0.9,
-        fillOpacity: 0.8
-      }).addTo(map);
-    }
-
-    /* ---------------- Database helpers ---------------- */
-    function writeVisit(data) {
-      if (!db) return Promise.resolve();
-      return db.ref('visitors').push(data).catch(err => {
-        console.warn('[Firebase] write failed:', err);
-      });
-    }
-
-    function alreadyLogged(ip) {
-      if (!db) return Promise.resolve(false);
-      return db.ref('visitors').orderByChild('ip').equalTo(ip).once('value').then(snap => snap.exists()).catch(() => false);
-    }
-
-    function loadMarkers() {
-      if (!db) return;
-      db.ref('visitors').once('value').then(snapshot => {
-        snapshot.forEach(child => {
-          const { lat, lon } = child.val();
-          if (lat && lon) addMarker(lat, lon);
-        });
-      }).catch(err => console.warn('[Firebase] read failed:', err));
-    }
-
-    /* ---------------- Main ---------------- */
-    fetch('https://ipapi.co/json/')
-      .then(resp => resp.json())
-      .then(async data => {
-        const ip      = data.ip;
-        const lat     = parseFloat(data.latitude);
-        const lon     = parseFloat(data.longitude);
-        const city    = data.city;
-        const country = data.country_name;
-
-        // 先在前端画出本次访问的点 ✔️
-        if (lat && lon) addMarker(lat, lon);
-
-        // 再尝试把数据写进 DB
-        try {
-          const exists = await alreadyLogged(ip);
-          if (!exists) await writeVisit({ ip, lat, lon, city, country, ts: Date.now() });
-        } catch (e) { /* 已在 helper 中打印 */ }
-      })
-      .catch(err => console.warn('[IP lookup] failed:', err))
-      .finally(loadMarkers);
   </script>
 </body>
 </html>

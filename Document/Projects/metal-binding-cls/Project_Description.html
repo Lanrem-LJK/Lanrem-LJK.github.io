@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Preliminary research for Jingkai LAN’s master’s thesis at the University of Bern. A ProtBERT classifier predicted metal binding from sequence, with evaluation across 7,371 protein chains.">
+<title>Predicting metal binding from protein sequences with ProtBERT | Jingkai LAN</title>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+<script defer src="../../../visitor-map.js"></script>
+<link rel="stylesheet" href="../project-description.css">
+<style>
+.sequences .coverage { grid-template-columns: max-content minmax(0,1fr) max-content; }
+.sequences .track { height: 18px; }
+.sequences .added { background: #c4d3eb; }
+.sequences .total { font-size: 13px; }
+.sequences .total b { color: #2449b8; font-weight: 600; }
+.predictions fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.predictions legend { color: var(--muted); font-size: 13px; padding: 0; margin-bottom: 8px; }
+.choices { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+.choices button { appearance: none; cursor: pointer; font-family: inherit; line-height: 1.5; font-weight: 600; font-size: 13px; background: var(--soft); color: #385277; border: 1px solid var(--line); border-radius: 5px; padding: 9px 12px; }
+.choices button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.choices button[aria-pressed="false"]:hover { border-color: var(--accent); }
+.scores { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px 16px; margin: 0 0 16px; }
+.scores dt { color: var(--muted); font-size: 13px; }
+.scores dd { margin: 0; font-size: 23px; line-height: 1.35; font-weight: 600; font-variant-numeric: tabular-nums; }
+.predictions table { table-layout: fixed; }
+.predictions th { font-weight: 500; }
+.predictions th:first-child { width: 34%; }
+.predictions td { vertical-align: middle; font-size: 17px; }
+.predictions td.correct { color: #2349b6; background: #edf3ff; font-weight: 600; }
+.predictions .note { margin: 9px 0 0; }
+@media(max-width:600px) {
+  .sequences .coverage { grid-template-columns: 1fr auto; gap: 3px 6px; }
+  .sequences .track { grid-column: 1 / -1; grid-row: 2; height: 15px; margin-bottom: 10px; }
+  .sequences .track:nth-of-type(2) { grid-row: 4; margin-bottom: 0; }
+  .scores { grid-template-columns: 1fr 1fr; }
+  .scores dd { font-size: 20px; }
+  .predictions td, .predictions th { padding: 9px 5px; }
+  .predictions td { font-size: 15px; }
+  .predictions th { font-size: 12px; line-height: 1.35; }
+  .choices { display: grid; grid-template-columns: 0.8fr 1fr 1.2fr; gap: 5px; }
+  .choices button { font-size: 12px; padding: 7px 4px; line-height: 1.4; text-wrap: balance; }
+}
+</style>
+</head>
+<body>
+<nav class="page-nav" aria-label="Project navigation">
+<a href="../../../index.html#metal-binding-cls">← Projects</a>
+<a href="#background">Background</a>
+<a href="#dataset">Dataset</a>
+<a href="#model">Model</a>
+<a href="#results">Results</a>
+<a href="#thesis">Master’s thesis</a>
+<a href="../../Paper/Metal_Binding_CLS.pdf">Report</a>
+</nav>
+<header class="hero"><div class="wrap">
+<p class="eyebrow">Research project · University of Bern · September 2024 – January 2025</p>
+<h1>Predicting metal binding from protein sequences with ProtBERT</h1>
+<p class="subtitle">In this preliminary study for my master’s thesis, I tested whether a protein language model could recognize metal-binding proteins from their amino acid sequences alone.</p>
+<div class="meta">
+<p><strong>Jingkai LAN</strong>, Giulia Peteani, Thomas Lemmin</p>
+<p>Interfaculty Bioinformatics Unit · Institute of Biochemistry and Molecular Medicine</p>
+</div>
+<div class="actions">
+<a class="btn" href="../../Paper/Metal_Binding_CLS.pdf">Read project report (PDF)</a>
+<a class="btn secondary" href="#results">Explore test results</a>
+</div>
+</div></header>
+<main>
+<section id="background"><div class="wrap">
+<p class="kicker">Research context</p>
+<h2>Can a sequence tell us whether a protein binds a metal?</h2>
+<p>Metal ions help some enzymes catalyze reactions and stabilize the folds of other proteins. A structure can show which amino acids surround a bound ion. For a newly sequenced protein, that structural information may be unavailable.</p>
+<p>We trained a model on protein chains with existing annotations. For each new chain, the model read the order of its amino acids and predicted whether it belonged to the metal-binding group. The model received no atomic coordinates or information about the location of a binding site.</p>
+</div></section>
+
+<section class="alt" id="dataset"><div class="wrap">
+<p class="kicker">Dataset construction</p>
+<h2>Four chain identifiers can represent one sequence</h2>
+<p>We combined records from MAHOMES, MEBIPred and M-Ionic, updated obsolete Protein Data Bank (PDB) identifiers and retrieved the corresponding amino acid sequences. We removed duplicate identifiers and excluded records with conflicting labels.</p>
+<p>Even after this cleanup, different identifiers could give the model exactly the same input. For example, chains A, B, C and D of <a href="https://www.rcsb.org/structure/1AO0" target="_blank" rel="noopener">PDB entry 1AO0</a> all have the same 459 amino acids in the same order. All four appeared in our training data as metal-binding examples.</p>
+<p>We used MMseqs2 to group related chains at a 90% sequence identity threshold. By reserving whole clusters for testing, we kept members of the same cluster together. We selected smaller clusters for the test set so that a few frequently repeated sequences would have less influence on the evaluation.</p>
+<figure class="data-figure sequences" aria-labelledby="sequence-title">
+<h3 id="sequence-title">How many different sequences did the model see?</h3>
+<div class="legend"><span><span class="key original"></span>One record per distinct sequence</span><span><span class="key added"></span>Additional copies</span></div>
+<div class="coverage">
+<span>Training and validation</span>
+<div class="track" role="img" aria-label="33.19% distinct, 41,763 additional copies"><span class="original" style="width:33.1867%"></span><span class="added" style="width:66.8133%"></span></div>
+<span class="total"><b>20,744</b> of 62,507</span>
+<span>Test</span>
+<div class="track" role="img" aria-label="99.97% distinct, two additional copies"><span class="original" style="width:99.9729%"></span><span class="added" style="width:0.0271%"></span></div>
+<span class="total"><b>7,369</b> of 7,371</span>
+</div>
+<figcaption>Each bar represents all chain records in that partition. Counting exact amino acid strings once leaves about a third of the training and validation records and all but two test records. No exact sequence appeared in both partitions.</figcaption>
+</figure>
+<details><summary>How we handled conflicting annotations</summary>
+<p class="note">The merged collection contained 73,725 chain records. We found 324 distinct sequences that appeared under both labels. Removing all 3,847 records associated with those sequences left 69,878 labeled chains. These counts refer to the final labeled data used in this study.</p>
+</details>
+</div></section>
+
+<section id="model"><div class="wrap">
+<p class="kicker">Model and evaluation</p>
+<h2>Training a classifier on top of ProtBERT</h2>
+<p>ProtBERT represents each amino acid in the context of the surrounding sequence. We kept the pretrained ProtBERT-BFD weights fixed and trained small modules called adapters together with a classification head. The head produced one score for the entire chain.</p>
+<p>In five-fold cross-validation, we trained each model on four folds and used the fifth for validation. Each model voted for metal binding when its score exceeded 0.5. We assigned a positive prediction when at least three of the five models voted in favor.</p>
+<p>To examine the role of sequence similarity, we used MMseqs2 to search for each test chain in the training reference set. We then grouped the predictions according to whether the search found a match above 30% sequence identity.</p>
+</div></section>
+
+<section class="alt" id="results"><div class="wrap">
+<p class="kicker">Results · 7,371 test chains</p>
+<h2>How often did the classifier recognize a metal-binding chain?</h2>
+<p>Of the 4,590 chains labeled as metal-binding, the five models correctly identified <strong>3,876</strong> by majority vote. They also classified 1,067 of the 2,781 negative chains as positive. Across both classes, 5,590 predictions matched the reference labels.</p>
+<figure class="data-figure predictions" aria-labelledby="prediction-title">
+<h3 id="prediction-title">Predictions by sequence identity</h3>
+<fieldset id="filters" hidden>
+<legend>Compare test chains by their closest reported match in the training search.</legend>
+<div class="choices">
+<button type="button" aria-pressed="true" data-group="all">All chains</button>
+<button type="button" aria-pressed="false" data-group="hit">Match above 30%</button>
+<button type="button" aria-pressed="false" data-group="other">No match above 30%</button>
+</div>
+</fieldset>
+<div id="evaluation" aria-live="polite" aria-atomic="true">
+<dl class="scores">
+<div><dt>Accuracy</dt><dd>75.84%</dd></div>
+<div><dt>Precision</dt><dd>78.41%</dd></div>
+<div><dt>Recall</dt><dd>84.44%</dd></div>
+<div><dt>F1 score</dt><dd>81.32%</dd></div>
+</dl>
+<table>
+<caption>All 7,371 test chains</caption>
+<thead><tr><th scope="col">Reference label</th><th scope="col">Predicted positive</th><th scope="col">Predicted negative</th></tr></thead>
+<tbody>
+<tr><th scope="row">Metal-binding</th><td class="correct">3,876</td><td>714</td></tr>
+<tr><th scope="row">Negative</th><td>1,067</td><td class="correct">1,714</td></tr>
+</tbody>
+</table>
+</div>
+<figcaption>Blue cells mark correct predictions. Precision is the fraction of positive predictions that matched a metal-binding label. Recall is the fraction of labeled metal-binding chains the model identified. F1 is their harmonic mean.</figcaption>
+</figure>
+<p>For the 3,124 chains with a match above 30% identity, accuracy was <strong>79.83%</strong>. It fell to <strong>72.90%</strong> for the other 4,247 chains. Precision fell from 82.91% to 74.89%, while recall fell from 87.42% to 82.02%. In the second group, roughly one in four positive predictions corresponded to a negative label.</p>
+<details><summary>How the two groups relate to the project report</summary>
+<p class="note">The table groups the full test predictions by PDB chain ID, using the original MMseqs2 search against the training partition before conflict filtering. Of the 4,247 chains without a match above 30% identity, 436 had a reported match at or below 30% and 3,811 had no reported alignment.</p>
+<p class="note">Table 2 of the report gives 72.38% accuracy for a separate evaluation of those 4,247 chains. Its input file contains a trailing comma in each sequence field. Predictions differ for 278 chains between the two runs. The figures on this page use a single run so the two groups add up to the overall totals.</p>
+</details>
+</div></section>
+
+<section id="thesis"><div class="wrap">
+<p class="kicker">From the preliminary study to the master’s thesis</p>
+<h2>Which metal-binding proteins are enzymes?</h2>
+<p>The preliminary study left two questions for my master’s thesis. First, how could we build a more diverse training set? We went back to structural records in MESPEUS and MbPA, identified chains with annotated metal contacts and removed identical sequences. We also used ProteinMPNN to design additional negative examples.</p>
+<p>Second, could the sequence reveal what role a metal-binding protein plays? We extended the analysis to distinguish enzymes from structural metalloproteins. We also tested a model that assigns a chain to one of three categories in a single step, covering enzymes, structural metalloproteins and negative examples.</p>
+<div class="actions">
+<a class="btn" href="../metal-binding/Project_Description.html">View master’s thesis project</a>
+<a class="btn secondary" href="../../Paper/Metal_Binding_CLS.pdf">Read preliminary report (PDF)</a>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p>Jingkai LAN · Preliminary research on metal-binding proteins · University of Bern</p>
+<p><a href="../../../index.html#metal-binding-cls">Return to projects</a></p>
+</div></footer>
+<script>
+(() => {
+  // Split one set of predictions by the archived MMseqs2 search results.
+  const groups = {
+    all:   { tp: 3876, fn: 714, fp: 1067, tn: 1714, label: 'Full test set' },
+    hit:   { tp: 1800, fn: 259, fp: 371, tn: 694, label: 'Match above 30% identity' },
+    other: { tp: 2076, fn: 455, fp: 696, tn: 1020, label: 'No match above 30% identity' }
+  };
+  const buttons = document.querySelectorAll('#filters button');
+  const scores = document.querySelectorAll('#evaluation dd');
+  const cells = document.querySelectorAll('#evaluation td');
+  const caption = document.querySelector('#evaluation caption');
+  const number = new Intl.NumberFormat('en-US');
+  function selectGroup(key) {
+    const { tp, fn, fp, tn, label } = groups[key];
+    const total = tp + fn + fp + tn;
+    const rates = [(tp + tn) / total, tp / (tp + fp), tp / (tp + fn), 2 * tp / (2 * tp + fp + fn)];
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.group === key)));
+    rates.forEach((rate, i) => { scores[i].textContent = (rate * 100).toFixed(2) + '%'; });
+    [tp, fn, fp, tn].forEach((value, i) => { cells[i].textContent = number.format(value); });
+    caption.textContent = label + ' · ' + number.format(total) + ' chains';
+  }
+  buttons.forEach(button => button.addEventListener('click', () => selectGroup(button.dataset.group)));
+  selectGroup('all');
+  document.getElementById('filters').hidden = false;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Jingkai LAN’s University of Bern RNA sequencing project comparing gene expression in nine breast tumors and three normal controls from GEO dataset GSE52194.">
+<title>Gene expression across three breast cancer groups | Jingkai LAN</title>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+<script defer src="../../../visitor-map.js"></script>
+<link rel="stylesheet" href="../project-description.css">
+<style>
+.report-plot a { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 0 8px; }
+.report-plot img { aspect-ratio: 3 / 1; height: auto; object-fit: cover; border: 0; border-radius: 0; }
+.report-plot.volcano img { object-position: 50% 54%; }
+.gene-counts .coverage { grid-template-columns: max-content minmax(0,1fr) max-content; }
+.gene-counts .total { font-weight: 600; }
+.gene-counts .track { height: 18px; }
+@media (max-width: 600px) {
+  .report-plot a { padding: 0 3px; }
+  .gene-counts .track { height: 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="page-nav" aria-label="Project navigation">
+<a href="../../../index.html#breast-cancer-rna-seq">← Projects</a>
+<a href="#background">Background</a>
+<a href="#methods">Methods</a>
+<a href="#results">Results</a>
+<a href="#enrichment">Enrichment</a>
+<a href="../../Paper/Breast_Cancer_RNA_seq.pdf">Course paper</a>
+</nav>
+<header class="hero"><div class="wrap">
+<p class="eyebrow">RNA sequencing course · University of Bern · November 2023 – February 2024</p>
+<h1>Gene expression across three breast cancer groups</h1>
+<p class="subtitle">I compared nine breast tumors with three normal controls to look for changes in gene expression shared across tumor groups.</p>
+<div class="meta">
+<p>Jingkai LAN</p>
+<p>Bulk RNA sequencing · 12 samples from GEO study GSE52194</p>
+</div>
+<div class="actions">
+<a class="btn" href="../../Paper/Breast_Cancer_RNA_seq.pdf">Read course paper (PDF)</a>
+<a class="btn secondary" href="#results">Compare the three groups</a>
+</div>
+</div></header>
+<main>
+<section id="background"><div class="wrap">
+<p class="kicker">Research context</p>
+<h2>What changes do different breast tumors have in common?</h2>
+<p>A gene can appear more active in breast tumors overall even if most of the increase comes from one group. To distinguish changes shared across groups from those concentrated in one, I compared each group with the same three controls and examined the overlap between the resulting gene lists.</p>
+<p>I selected 12 samples from <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52194" target="_blank" rel="noopener">GEO study GSE52194</a>. The study grouped the tumors as HER2-positive, triple-negative breast cancer (TNBC) and non-TNBC. I used three samples from each group and three normal breast epithelial organoids as controls.</p>
+</div></section>
+
+<section class="alt" id="methods"><div class="wrap">
+<p class="kicker">Methods</p>
+<h2>From paired sequencing reads to a profile for each sample</h2>
+<p>I checked read quality with FastQC, aligned the paired reads to the human reference genome (GRCh38) with HISAT2 and sorted the alignments with SAMtools. I then used featureCounts to count reads overlapping annotated exons and grouped those counts by gene.</p>
+<p>Before testing individual genes, I compared the 12 samples as a whole. I used a variance-stabilizing transformation in DESeq2 and examined the resulting expression profiles with principal component analysis (PCA) and a sample distance heatmap.</p>
+<figure class="report-plot">
+<a href="figures/Sample_profiles.png" target="_blank" rel="noopener"><img src="figures/Sample_profiles.png" width="1890" height="1417" alt="In the PCA plot, the three controls cluster on the right and the nine tumor samples lie on the left. A blue heatmap compares all 12 samples pairwise." loading="lazy"></a>
+<figcaption>Figure 1 of the course paper. Each point on the left represents one sample. On the right, darker blue indicates a smaller distance between expression profiles. Select the figure to open it at full size.</figcaption>
+</figure>
+<p>The first principal component accounted for <strong>60% of the variation</strong> and separated the controls from all nine tumors. Along the second component, one HER2-positive sample lay closer to the TNBC samples than to the other two HER2-positive samples.</p>
+</div></section>
+
+<section id="results"><div class="wrap">
+<p class="kicker">Results</p>
+<h2>6,481 genes differed from controls in all three comparisons</h2>
+<p>I fitted a DESeq2 model to the original gene counts with sample group as the explanatory variable. For each tumor group, I counted genes with an adjusted <em>p</em>-value below 0.05 relative to the controls. TNBC had the largest total, followed by HER2-positive and non-TNBC tumors.</p>
+<figure class="data-figure gene-counts" aria-labelledby="counts-title">
+<h3 id="counts-title">Differentially expressed genes by tumor group</h3>
+<div class="legend"><span><span class="key original"></span>Higher expression than controls</span><span><span class="key added"></span>Lower expression than controls</span></div>
+<div class="coverage">
+<span>TNBC</span>
+<div class="track" role="img" aria-label="TNBC, 11,762 higher and 4,298 lower"><span class="original" style="width:73.238%"></span><span class="added" style="width:26.762%"></span></div>
+<span class="total">16,060</span>
+<span>HER2-positive</span>
+<div class="track" role="img" aria-label="HER2-positive, 9,616 higher and 5,078 lower"><span class="original" style="width:59.875%"></span><span class="added" style="width:31.619%"></span></div>
+<span class="total">14,694</span>
+<span>Non-TNBC</span>
+<div class="track" role="img" aria-label="Non-TNBC, 7,992 higher and 3,883 lower"><span class="original" style="width:49.763%"></span><span class="added" style="width:24.178%"></span></div>
+<span class="total">11,875</span>
+</div>
+<figcaption>Each row compares three tumors with the same three controls. A gene can appear in more than one row. Bar lengths use a common scale.</figcaption>
+</figure>
+<p>To measure the overlap, I matched the three DESeq2 result tables by Ensembl gene ID. Of the 6,481 genes shared across all three lists, <strong>4,043 had higher expression</strong> in every tumor group and <strong>2,427 had lower expression</strong> in every group. Only 11 changed in different directions across the comparisons.</p>
+<figure class="report-plot volcano">
+<a href="figures/Volcano_plots.png" target="_blank" rel="noopener"><img src="figures/Volcano_plots.png" width="1890" height="1417" alt="Three volcano plots comparing HER2-positive, TNBC and non-TNBC samples with controls. Blue points mark lower expression and red points higher expression." loading="lazy"></a>
+<figcaption>Figure 2 of the course paper. Each point represents a gene. The horizontal axis shows the log<sub>2</sub> fold change, and the vertical axis shows −log<sub>10</sub> of the adjusted <em>p</em>-value. The plots highlight significant changes of at least fourfold in either direction.</figcaption>
+</figure>
+<p>For example, <em>RN7SL4P</em> had the smallest adjusted <em>p</em>-value in both the TNBC and non-TNBC comparisons. Its expression was also higher in the HER2-positive group. Its log<sub>2</sub> fold changes were +10.59 in TNBC, +11.31 in non-TNBC and +9.90 in HER2-positive tumors.</p>
+<details><summary>How the gene counts were calculated</summary>
+<p class="note">The totals above count distinct Ensembl IDs in the three DESeq2 result tables at adjusted <em>p</em> &lt; 0.05, with no minimum fold change. The analysis script uses 0.05, although the methods section of the paper prints 0.5. The non-TNBC table contains 11,875 genes, one fewer than the total printed in the paper. I calculated the overlap directly from these tables.</p>
+</details>
+</div></section>
+
+<section class="alt" id="enrichment"><div class="wrap">
+<p class="kicker">Gene Ontology enrichment</p>
+<h2>Genes associated with the cytosolic ribosome stood out in all three groups</h2>
+<p>I used clusterProfiler to test whether genes associated with particular cellular structures appeared more often than expected. For each tumor group, I selected significant genes with more than a twofold change in either direction and tested them against Gene Ontology cellular component annotations.</p>
+<p>The <strong>cytosolic ribosome</strong>, where cells assemble proteins, ranked first by adjusted <em>p</em>-value in all three comparisons. In the TNBC group, for example, 85 of 7,054 annotated genes belonged to this category. That proportion was about twice the background frequency of 116 in 19,650 genes.</p>
+<div class="table-scroll"><table class="metrics">
+<caption>Genes annotated to the cytosolic ribosome (GO:0022626) within each group’s enrichment analysis</caption>
+<thead><tr><th scope="col">Tumor group</th><th class="number" scope="col">Genes</th><th class="number" scope="col">Enrichment</th></tr></thead>
+<tbody>
+<tr><th scope="row">TNBC</th><td class="number">85 / 7,054</td><td class="number">2.04×</td></tr>
+<tr><th scope="row">HER2-positive</th><td class="number">85 / 7,113</td><td class="number">2.02×</td></tr>
+<tr><th scope="row">Non-TNBC</th><td class="number">80 / 6,019</td><td class="number">2.25×</td></tr>
+</tbody>
+</table></div>
+<p>Across the three comparisons, 94 distinct genes contributed to the enrichment of the cytosolic ribosome term. Matching the gene symbols showed that <strong>74 genes</strong>, including <em>RPL5</em> and <em>RPS8</em>, appeared in all three lists.</p>
+<details><summary>How the enrichment values were calculated</summary>
+<p class="note">For each group, I divided the fraction of annotated genes associated with the cytosolic ribosome by the same fraction in the background set. The table follows the group labels in the clusterProfiler result files. Table 1 of the course paper lists the TNBC and non-TNBC results in the opposite order.</p>
+</details>
+</div></section>
+
+<section id="paper"><div class="wrap">
+<p class="kicker">Course paper and data</p>
+<h2>Detect differentially expressed genes from bulk RNA-seq data</h2>
+<p>Jingkai LAN · University of Bern · February 2024</p>
+<p>The five-page paper presents the original quality checks, sample comparisons, volcano plots and enrichment analysis. The overlap counts on this page come from a subsequent comparison of the saved result tables.</p>
+<div class="actions">
+<a class="btn" href="../../Paper/Breast_Cancer_RNA_seq.pdf">Read course paper (PDF)</a>
+<a class="btn secondary" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52194" target="_blank" rel="noopener">View GSE52194 at NCBI</a>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p>Jingkai LAN · Breast cancer RNA sequencing</p>
+<p><a href="../../../index.html#breast-cancer-rna-seq">Return to projects</a></p>
+</div></footer>
+</body>
+</html>

@@ -111,17 +111,20 @@
       </div>
     </div>
 
-    <div class="project">
+    <div class="project" id="bitcoin-volatility">
       <div class="project-gif carousel" data-carousel-id="btc">
-        <img src="Figs/Bitcoin_01.png" alt="Bitcoin chart 1" class="active" />
-        <img src="Figs/Bitcoin_02.png" alt="Bitcoin chart 2" />
+        <img src="Figs/Bitcoin_01.png" alt="A coin looking at a fluctuating price chart" class="active" />
+        <img src="Figs/Bitcoin_02.png" alt="Two possible directions for the next price move" />
       </div>
 
       <div class="project-content">
-        <h3><a href="#" target="_blank">Using NLP Method to Forecasting Short-term Bitcoin Volatility</a></h3>
+        <h3><a href="Document/Projects/bitcoin-volatility/Project_Description.html">Forecasting Short-Term Bitcoin Volatility with BERT</a></h3>
         <p><em>Personal project</em></p>
         <p><strong>Jingkai LAN</strong></p>
-        <p>Leverages nearly five years of BTC/USDT perpetual futures price data. Historical price data were pre-processed into tokenized sequences and used to train on the BERT base model with adapters. The resulting classifier predicts significant price movements (absolute change > 0.5%) within the next 30 minutes. Evaluated through five-fold cross-validation and voting, the model achieved 69.9% accuracy, 94.5% precision, and 70.1% recall on the test set (containing five months of data).</p>
+        <p>I converted two hours of BTC/USDT price changes into a sequence of 40 words and trained BERT adapters to identify large 30-minute moves. In five months of test data, moves of roughly 0.5% or more occurred in <strong>26.3%</strong> of the windows the model flagged and <strong>6.3%</strong> of the remaining windows. The models had more difficulty distinguishing rises from falls.</p>
+        <div class="project-buttons">
+          <a class="btn" href="Document/Projects/bitcoin-volatility/Project_Description.html">Project Description</a>
+        </div>
       </div>
     </div>
 

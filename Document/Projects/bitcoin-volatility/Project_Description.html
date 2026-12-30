@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Jingkai LAN’s study of short-term Bitcoin volatility. BERT reads two hours of three-minute returns to classify the size and direction of a subsequent 30-minute price move.">
+<title>Forecasting Short-Term Bitcoin Volatility with BERT | Jingkai LAN</title>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+<script defer src="../../../visitor-map.js"></script>
+<link rel="stylesheet" href="../project-description.css">
+<style>
+#example { scroll-margin-top: 22px; }
+.paths { --teal: #197c7e; font-variant-numeric: tabular-nums; }
+.paths .key { width: 21px; height: 0; border-radius: 0; vertical-align: .24em; border-top: 3px solid var(--accent); }
+.paths .key.second { border-top: 3px dashed var(--teal); }
+.price-plot { margin: 29px 12px 35px 55px; height: clamp(165px,27vw,238px); position: relative; color: var(--muted); font-size: 12px; cursor: crosshair; }
+.price-plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.price-plot line, .price-plot polyline { vector-effect: non-scaling-stroke; }
+.price-plot .tick { position: absolute; right: calc(100% + 9px); transform: translateY(-50%); white-space: nowrap; }
+.price-plot .time { position: absolute; top: calc(100% + 7px); transform: translateX(-50%); }
+.cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: #8993a5; pointer-events: none; }
+.cursor span { position: absolute; width: 11px; height: 11px; border: 2px solid #fff; transform: translate(-50%,-50%); border-radius: 50%; background: var(--accent); }
+.cursor span + span { background: var(--teal); }
+.paths input { display: block; margin: 0 4px 9px 47px; width: calc(100% - 51px); height: 28px; cursor: pointer; accent-color: var(--accent); }
+.paths input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.inspect { display: flex; justify-content: space-between; gap: 5px 12px; flex-wrap: wrap; font-size: 14px; margin-bottom: 8px; }
+.inspect span { font-weight: 600; }
+.readout { border-top: 1px solid var(--line); padding-top: 10px; display: grid; grid-template-columns: auto auto auto auto; align-items: center; gap: 6px 12px; font-size: 14px; }
+.readout strong { color: var(--accent); }
+.readout strong:nth-of-type(2) { color: var(--teal); }
+.readout code { justify-self: start; }
+.readout .move { text-align: right; }
+.rate-reference { background: #8993a5; }
+@media(max-width:520px) {
+  .price-plot { margin-left: 49px; font-size: 11px; }
+  .paths input { margin-left: 41px; width: calc(100% - 45px); }
+  .readout { grid-template-columns: 1fr auto auto; gap: 3px 11px; font-size: 13px; }
+  .readout .quotes { grid-column: 1 / -1; color: var(--muted); }
+  .readout .quotes:first-of-type { grid-row: 2; margin-bottom: 7px; }
+  .readout .quotes:nth-of-type(3) { grid-row: 4; }
+  .inspect { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<nav class="page-nav" aria-label="Project navigation">
+<a href="../../../index.html#bitcoin-volatility">← Projects</a>
+<a href="#background">Background</a>
+<a href="#encoding">Data</a>
+<a href="#example">Example</a>
+<a href="#models">Models</a>
+<a href="#results">Results</a>
+</nav>
+<header class="hero"><div class="wrap">
+<p class="eyebrow">Personal project · Time series classification</p>
+<h1>Forecasting Short-Term Bitcoin Volatility with BERT</h1>
+<p class="subtitle">Can a sequence of three-minute price changes tell us when Bitcoin is likely to make a large move, and in which direction?</p>
+<div class="meta">
+<p>Jingkai LAN</p>
+<p>BTC/USDT perpetual futures · January 2020 – January 2025</p>
+</div>
+<div class="actions">
+<a class="btn" href="#example">Compare two price sequences</a>
+<a class="btn secondary" href="#results">View results</a>
+</div>
+</div></header>
+<main>
+<section id="background"><div class="wrap">
+<p class="kicker">Research context</p>
+<h2>What does a two-hour return leave out?</h2>
+<p>On 1 September 2024, Bitcoin fell nearly 1% in an hour, then recovered to finish the two-hour period down just 0.24%. Three days later, another two-hour period ended with the same 0.24% decline, although the price stayed within 0.26% of its starting level throughout. The net change alone hides that difference.</p>
+<p>I wanted to test whether the path the price took over those two hours could help predict what happened in the following half hour. I treated the size and direction of the move as separate questions. A period of sharp reversals might precede another large change even when the direction is difficult to predict.</p>
+</div></section>
+
+<section class="alt" id="encoding"><div class="wrap">
+<p class="kicker">Data and representation</p>
+<h2>From 41 closing prices to 40 words</h2>
+<p>I used three-minute closing prices for BTC/USDT perpetual futures. The first 56 months, from January 2020 through August 2024, supplied the training and validation data. I reserved September 2024 through January 2025 for testing.</p>
+<p>For each pair of consecutive closes, I calculated the percentage change, or return. This put changes at different Bitcoin price levels on a common scale. I then assigned each return one of five words using cutoffs from the training data. In order from the largest falls to the largest rises, the words were <code>fear</code>, <code>down</code>, <code>flat</code>, <code>up</code> and <code>greed</code>. All five labels refer only to changes in price.</p>
+<p>Each two-hour sequence contained 40 words in chronological order. For example, a fall from 57,792.0 to 57,476.4 USDT in three minutes gave a return of −0.546%, placing it below the 10th percentile of training returns. Its word was <code>fear</code>.</p>
+
+<figure class="data-figure paths" id="example" aria-labelledby="example-title">
+<h3 id="example-title">Two hours, nearly identical net returns</h3>
+<div class="legend">
+<span><span class="key"></span>1 Sep 2024 · 13:15–15:15 UTC</span>
+<span><span class="key second"></span>4 Sep 2024 · 08:00–10:00 UTC</span>
+</div>
+<div class="price-plot" role="img" aria-label="Cumulative return by minute. On 1 September the price fell 1% by minute 60 and rebounded. On 4 September the price stayed within 0.26% of its initial level. Both ended down 0.24%.">
+<span class="tick" style="top:0">+0.5%</span><span class="tick" style="top:33.333%">0%</span>
+<span class="tick" style="top:66.667%">−0.5%</span><span class="tick" style="top:100%">−1.0%</span>
+<svg viewBox="0 0 800 150" preserveAspectRatio="none" fill="none" aria-hidden="true">
+<g stroke="var(--line)">
+<line x2="800"/><line y1="50" x2="800" y2="50" stroke="#bcc4d2"/>
+<line y1="100" x2="800" y2="100"/><line y1="150" x2="800" y2="150"/>
+</g>
+<g stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<polyline stroke="var(--accent)" points="0,50.00 20,65.33 40,60.18 60,64.64 80,66.21 100,73.27 120,66.17 140,70.45 160,80.42 180,69.02 200,94.25 220,85.53 240,90.82 260,49.67 280,38.56 300,36.29 320,56.20 340,59.32 360,82.83 380,95.63 400,149.99 420,98.13 440,101.35 460,114.68 480,113.20 500,110.53 520,83.85 540,77.25 560,58.46 580,67.16 600,73.44 620,49.86 640,82.76 660,90.70 680,84.57 700,86.12 720,79.38 740,73.96 760,58.30 780,60.46 800,74.13"/>
+<polyline stroke="var(--teal)" stroke-dasharray="6 4" points="0,50.00 20,46.79 40,48.96 60,47.69 80,58.11 100,55.31 120,46.95 140,45.42 160,44.20 180,46.46 200,32.35 220,24.88 240,44.13 260,49.47 280,57.93 300,58.16 320,53.53 340,55.11 360,54.25 380,48.57 400,44.23 420,37.50 440,38.29 460,51.46 480,49.82 500,52.66 520,60.42 540,58.29 560,48.59 580,51.02 600,51.59 620,48.36 640,55.84 660,63.21 680,56.61 700,48.15 720,52.15 740,66.75 760,68.72 780,70.63 800,74.14"/>
+</g>
+</svg>
+<span class="time" style="left:0">0</span><span class="time" style="left:25%">30</span>
+<span class="time" style="left:50%">60</span><span class="time" style="left:75%">90</span><span class="time" style="left:100%">120</span>
+<div class="cursor" hidden><span></span><span></span></div>
+</div>
+<div id="explorer" hidden>
+<input type="range" id="step" min="1" max="40" value="20" aria-describedby="example-note">
+<div class="inspect"><label for="step">Explore each three-minute step</label><span id="interval">Minutes 57–60</span></div>
+<div class="readout" aria-live="polite" aria-atomic="true">
+<strong>1 Sep</strong><span class="quotes"></span><span class="move"></span><code></code>
+<strong>4 Sep</strong><span class="quotes"></span><span class="move"></span><code></code>
+</div>
+</div>
+<figcaption id="example-note">The horizontal axis shows elapsed minutes. Each line tracks the change from the starting price. Together, <code>fear</code> and <code>greed</code> occur 12 times in the first sequence and twice in the second.</figcaption>
+</figure>
+<details><summary>How the five words were assigned</summary>
+<p class="note">The 10th, 30th, 70th and 90th percentiles of three-minute returns set the four boundaries. The same boundaries applied to both training and test data.</p>
+<div class="table-scroll"><table class="metrics">
+<caption>Three-minute return ranges, rounded to four decimal places</caption>
+<thead><tr><th scope="col">Word</th><th scope="col">Return</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>fear</code></th><td>Below −0.1424%</td></tr>
+<tr><th scope="row"><code>down</code></th><td>−0.1424% to below −0.0440%</td></tr>
+<tr><th scope="row"><code>flat</code></th><td>−0.0440% to below +0.0443%</td></tr>
+<tr><th scope="row"><code>up</code></th><td>+0.0443% to below +0.1438%</td></tr>
+<tr><th scope="row"><code>greed</code></th><td>+0.1438% or above</td></tr>
+</tbody></table></div>
+</details>
+</div></section>
+
+<section id="models"><div class="wrap">
+<p class="kicker">Model design</p>
+<h2>Separating the size of a move from its direction</h2>
+<p>To define a large move, I looked at the distribution of returns from the first to the tenth closing price after each training sequence. The 7.5th and 92.5th percentiles gave a lower cutoff of <strong>−0.494%</strong> and an upper cutoff of <strong>+0.502%</strong>. The target measured the change between two closing prices. For example, a price that rose by 1% and then returned to its starting level counted as a small move.</p>
+<p>BERT reads each word in the context of the full sequence. For example, it can represent the word <code>down</code> differently depending on whether it follows a quiet hour or a series of sharp reversals.</p>
+<p>I trained three binary classifiers on the same sequences. One identified returns inside the band. The other two identified returns above and below it, respectively. I resampled the training examples to balance the two classes for each task and kept the observed frequencies in the test set.</p>
+<p>I kept the pretrained BERT-base weights fixed and trained small adapter layers and a classification head for each task. Five-fold cross-validation produced five models per task. I used a majority vote within each group of five. The two direction classifiers voted independently, so both could flag the same window.</p>
+<details><summary>How the forecast interval was measured</summary>
+<p class="note">For training, I used the first and tenth closes after the input sequence to set the labels, a 27-minute interval. For the rolling test, I measured the change from the first to the eleventh close, exactly 30 minutes apart, using the same cutoffs. For the 1 September example, the input ended at 15:15 UTC. The return from 15:18 to 15:48 was +0.634%.</p>
+</details>
+</div></section>
+
+<section class="alt" id="results"><div class="wrap">
+<p class="kicker">Results · Five months of test data</p>
+<h2>Large moves were about four times as common in flagged windows</h2>
+<p>I evaluated <strong>73,389 overlapping windows</strong>, advancing the input by three minutes at a time. I counted a window as flagged when the first classifier predicted a return outside the band. Across the full test period, 8,993 windows ended with a large move.</p>
+<figure class="data-figure" aria-labelledby="rates-title">
+<h3 id="rates-title">How often did a large move follow?</h3>
+<div class="legend">Share of windows with a 30-minute return below −0.494% or above +0.502%</div>
+<div class="coverage">
+<span>Flagged</span><div class="track" aria-hidden="true"><span class="original" style="width:26.259%"></span></div><span class="total">26.3%</span>
+<span>All windows</span><div class="track" aria-hidden="true"><span class="rate-reference" style="width:12.254%"></span></div><span class="total">12.3%</span>
+<span>Unflagged</span><div class="track" aria-hidden="true"><span class="added" style="width:6.345%"></span></div><span class="total">6.3%</span>
+</div>
+<figcaption>Large moves occurred in 5,718 of 21,775 flagged windows and 3,275 of 51,614 unflagged windows. Adjacent windows share most of their observations, so several windows can capture the same price movement.</figcaption>
+</figure>
+<p>The classifier flagged <strong>63.6% of the windows that ended in a large move</strong>. Even in the flagged group, roughly three out of four returns fell inside the band.</p>
+<h3>What about direction?</h3>
+<p>The classifiers for rises and falls often responded to the same sequences. The rise classifier flagged 22,180 windows. The fall classifier also flagged 21,464 of them (96.8%).</p>
+<p>In the <a href="#example">two September examples</a>, the model flagged the first window for a large move and correctly placed the second inside the band. The subsequent returns were <strong>+0.634%</strong> and <strong>−0.009%</strong>, respectively. Both direction classifiers flagged the first window, giving conflicting predictions.</p>
+<p>Across the five months, the sequence of short price changes was more informative about the size of the next move than its direction.</p>
+<details><summary>Classification metrics for each task</summary>
+<div class="table-scroll"><table class="metrics">
+<caption>Majority votes on the same 73,389 test windows. Each row treats the named outcome as the positive class.</caption>
+<thead><tr><th scope="col">Outcome</th><th class="number" scope="col">Accuracy</th><th class="number" scope="col">Precision</th><th class="number" scope="col">Recall</th></tr></thead>
+<tbody>
+<tr><th scope="row">Inside the band</th><td class="number">73.7%</td><td class="number">93.7%</td><td class="number">75.1%</td></tr>
+<tr><th scope="row">Above the band</th><td class="number">71.8%</td><td class="number">13.7%</td><td class="number">65.8%</td></tr>
+<tr><th scope="row">Below the band</th><td class="number">68.0%</td><td class="number">11.6%</td><td class="number">66.3%</td></tr>
+</tbody></table></div>
+<p class="note">Returns inside the band accounted for 87.7% of all windows. The first row measures how well the classifier identified that common outcome. Counting a large move as positive instead gives 26.3% precision and 63.6% recall.</p>
+</details>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p>Jingkai LAN · Short-term Bitcoin volatility</p>
+<p><a href="../../../index.html#bitcoin-volatility">Return to projects</a></p>
+</div></footer>
+<script>
+(() => {
+  const prices = [
+    [58056.9, 57967.9, 57997.8, 57971.9, 57962.8, 57921.8, 57963.0, 57938.2, 57880.3, 57946.5, 57800.0, 57850.6, 57819.9, 58058.8, 58123.3, 58136.5, 58020.9, 58002.8, 57866.3, 57792.0, 57476.4, 57777.5, 57758.8, 57681.4, 57690.0, 57705.5, 57860.4, 57898.7, 58007.8, 57957.3, 57920.8, 58057.7, 57866.7, 57820.6, 57856.2, 57847.2, 57886.3, 57917.8, 58008.7, 57996.2, 57916.8],
+    [56717.0, 56735.2, 56722.9, 56730.1, 56671.0, 56686.9, 56734.3, 56743.0, 56749.9, 56737.1, 56817.1, 56859.5, 56750.3, 56720.0, 56672.0, 56670.7, 56697.0, 56688.0, 56692.9, 56725.1, 56749.7, 56787.9, 56783.4, 56708.7, 56718.0, 56701.9, 56657.9, 56670.0, 56725.0, 56711.2, 56708.0, 56726.3, 56683.9, 56642.1, 56679.5, 56727.5, 56704.8, 56622.0, 56610.8, 56600.0, 56580.1]
+  ];
+  const words = [
+    'fear up down flat down up flat down up fear up down greed up flat fear flat fear down fear greed flat down flat flat greed up greed down down greed fear down up flat up up greed flat down'.split(' '),
+    'flat flat flat down flat up flat flat flat up up fear down down flat up flat flat up flat up flat down flat flat down flat up flat flat flat down down up up flat fear flat flat flat'.split(' ')
+  ];
+  const plot = document.querySelector('.price-plot');
+  const cursor = plot.querySelector('.cursor');
+  const step = document.getElementById('step');
+  const interval = document.getElementById('interval');
+  const quotes = document.querySelectorAll('.readout .quotes');
+  const moves = document.querySelectorAll('.readout .move');
+  const tokens = document.querySelectorAll('.readout code');
+  const format = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  function showStep() {
+    const i = Number(step.value);
+    interval.textContent = 'Minutes ' + (3 * i - 3) + '–' + (3 * i);
+    step.setAttribute('aria-valuetext', interval.textContent);
+    cursor.style.left = (100 * i / 40) + '%';
+    prices.forEach((series, k) => {
+      const change = 100 * (series[i] / series[i - 1] - 1);
+      const total = 100 * (series[i] / series[0] - 1);
+      cursor.children[k].style.top = ((0.5 - total) / 1.5 * 100) + '%';
+      quotes[k].textContent = format.format(series[i - 1]) + ' → ' + format.format(series[i]) + ' USDT';
+      moves[k].textContent = (change < 0 ? '−' : '+') + Math.abs(change).toFixed(3) + '%';
+      tokens[k].textContent = words[k][i - 1];
+    });
+  }
+  step.addEventListener('input', showStep);
+  plot.addEventListener('click', event => {
+    const box = plot.getBoundingClientRect();
+    step.value = Math.round(40 * (event.clientX - box.left) / box.width);
+    showStep();
+  });
+  showStep();
+  cursor.hidden = false;
+  document.getElementById('explorer').hidden = false;
+})();
+</script>
+</body>
+</html>

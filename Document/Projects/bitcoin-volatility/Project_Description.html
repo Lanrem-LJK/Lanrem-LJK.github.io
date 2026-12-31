@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Jingkai LAN used two hours of BTC/USDT prices to predict the size of a 30-minute price move. Explore how 40 three-minute changes became a sequence of words for BERT.">
+<meta name="description" content="I used historical percentiles to turn Bitcoin price changes into words and tested whether BERT could predict a large move from two hours of those words alone.">
 <title>Predicting 30-Minute Bitcoin Price Moves with BERT | Jingkai LAN</title>
 <script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
@@ -11,20 +11,29 @@
 <link rel="stylesheet" href="../project-description.css">
 <style>
 #encoding, #example { scroll-margin-top: 20px; }
-h1 .unit { white-space: nowrap; }
+.unit { white-space: nowrap; }
 .hero .subtitle { max-width: 765px; }
 .hero .subtitle strong { color: var(--ink); font-weight: 600; }
 #encoding .table-scroll { margin: 20px 0; }
 #encoding td, .results-table td, .results-table th { font-variant-numeric: tabular-nums; }
 #encoding td:last-child, #encoding th:last-child { text-align:right; }
 #encoding td:nth-child(2) { white-space: nowrap; }
+#encoding .vocabulary th[scope="row"] code { color:#223459; }
+#background .sample { display:grid; grid-template-columns:repeat(4,1fr); text-align:center; max-width:610px; margin:18px 0; gap:6px; font-variant-numeric:tabular-nums; }
+.sample > div { padding:9px 2px; background:var(--paper); border:1px solid var(--line); border-radius:6px; }
+.sample dt { font-size:14px; color:var(--muted); }
+.sample dd { margin:2px 0 0; }
+.sample code { background:transparent; font-size:16px; font-weight:600; color:var(--accent); padding:0; }
+#background .note { margin-top:15px; }
+#models .note { margin:10px 0 0; }
+.readout .result .band { font-weight:400; color:var(--muted); }
+.readout .result .band::before, .readout .result .band::after { content:" → "; }
 #encoding code, .sequence button, .sequence code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 .word-example { font-variant-numeric: tabular-nums; margin: 24px 0 0; }
 .word-example .intro { font-size:14px; margin: 0 0 16px; }
-.word-example .caption-row { display:flex; justify-content:space-between; align-items:baseline; gap:4px 12px; flex-wrap:wrap; }
-.word-example .caption-row { align-items:center; margin-bottom:10px; }
+.word-example .caption-row { display:flex; justify-content:space-between; align-items:center; gap:4px 12px; flex-wrap:wrap; margin-bottom:10px; }
 .word-example .caption-row h3 { margin:0; }
 .days { font-size:13px; display:flex; align-items:center; gap:5px; }
 .days[hidden] { display:none; }
@@ -49,7 +58,7 @@ h1 .unit { white-space: nowrap; }
 .sequence button:focus-visible { outline:2px solid #162c70; outline-offset:2px; }
 .word-example figcaption { margin-top:13px; }
 #models h3 { margin-top:20px; }
-#models details, #results details { margin-bottom:0; }
+#results details { margin-bottom:0; }
 .results-table td:last-child { font-weight:600; }
 
 #results p:last-child, #background p:last-child { margin-bottom:0; }
@@ -58,7 +67,8 @@ h1 .unit { white-space: nowrap; }
   .sequence button { padding:8px 1px; }
   .readout { display:grid; grid-template-columns:auto auto; gap:5px 7px; }
   .readout .at { text-align:right; }
-  .readout .result { min-width:0; }
+  .readout .quotes { grid-column:1 / -1; grid-row:2; }
+  .readout .result { grid-column:1 / -1; min-width:0; text-align:left; }
 }
 @media(max-width:560px) {
   .page-nav { display:grid; grid-template-columns:repeat(3,auto); text-align:center; column-gap:24px; padding-block:13px; }
@@ -66,23 +76,27 @@ h1 .unit { white-space: nowrap; }
   .hero { padding-block:30px; }
   #results .results-table th:nth-child(3), #results .results-table td:nth-child(3) { display:none; }
   #results .results-table td:last-child::after { content:attr(data-total); display:block; font-weight:400; font-size:11px; color:var(--muted); white-space:nowrap; }
-  .word-example .caption-row h3 { text-wrap:balance; }
-  .word-example .caption-row h3 { margin-bottom:0; }
+  .word-example .caption-row h3 { text-wrap:balance; margin-bottom:0; }
   .word-example .caption-row { gap:10px; }
   .price-plot { margin-left:48px; margin-right:12px; font-size:11px; }
   .price-plot .tick { right:calc(100% + 6px); }
   .price-plot .time.quarter { display:none; }
   .sequence button { font-size:13px; }
   .readout { font-size:13px; }
-  .readout .quotes { grid-column:1 / -1; grid-row:2; }
-  .readout .result { grid-column:1 / -1; text-align:left; }
-  #encoding .distribution { display:none; }
+  #encoding .vocabulary td, #encoding .vocabulary th { padding:10px 4px; }
+  #encoding .vocabulary td:last-child { text-wrap:balance; }
+  #encoding .vocabulary td:nth-child(2) { white-space:normal; }
+  .sample dt { font-size:13px; }
+  .sample code { font-size:14px; }
   .results-table td, .results-table th { padding:10px 5px; }
   .results-table { overflow-wrap:normal; }
 }
 @media(max-width:365px) {
   #encoding .metrics td, #encoding .metrics th { font-size:12px; padding-inline:3px; }
-  #encoding td:nth-child(2) { white-space:normal; }
+  #background .sample { gap:4px; }
+  .sample dt { font-size:12px; }
+  .sample code { font-size:13px; }
+  .readout .result { font-size:12px; }
   .sequence button { font-size:12px; }
   #results .metrics td, #results .metrics th { font-size:12px; padding-inline:3px; }
   #results .metrics th.number { white-space:normal; }
@@ -96,8 +110,8 @@ h1 .unit { white-space: nowrap; }
 <body>
 <nav class="page-nav" aria-label="Project navigation">
 <a href="../../../index.html#bitcoin-volatility">← Projects</a>
-<a href="#background">Data</a>
-<a href="#encoding">Encoding</a>
+<a href="#background">Method</a>
+<a href="#encoding">Vocabulary</a>
 <a href="#example">Example</a>
 <a href="#models">Training</a>
 <a href="#results">Results</a>
@@ -105,49 +119,55 @@ h1 .unit { white-space: nowrap; }
 <header class="hero"><div class="wrap">
 <p class="eyebrow">Personal project · January – February 2025</p>
 <h1>Predicting <span class="unit">30-Minute</span> Bitcoin Price Moves with BERT</h1>
-<p class="subtitle">Can <strong>two hours</strong> of Bitcoin prices help predict a move of roughly <strong>0.5% or more</strong> in either direction over the next <strong>30 minutes</strong>?</p>
+<p class="subtitle">Can BERT predict a large Bitcoin price move over the next <strong class="unit">30 minutes</strong> using only <strong>two hours of price changes encoded as words</strong>?</p>
 <div class="meta"><p>Jingkai LAN · BTC/USDT perpetual futures</p></div>
 <div class="actions">
-<a class="btn" href="#example">Explore 40 words</a>
+<a class="btn" href="#example">Explore the example</a>
 <a class="btn secondary" href="#results">Test results</a>
 </div>
 </div></header>
 <main>
 <section id="background"><div class="wrap">
-<p class="kicker">Data</p>
-<h2>Two hours of prices for each forecast</h2>
-<p>On 1 September 2024, Bitcoin fell almost 1% in an hour. It recovered most of that loss in the second hour, ending down 0.24%. Three days later, the price fell by the same 0.24% over two much quieter hours. I wanted to see whether those different patterns could help predict the size of the next move.</p>
-<p>I used just over five years of BTC/USDT perpetual futures prices recorded every three minutes. The first <strong>56 months</strong> (January 2020 to August 2024) supplied the training and validation data. I reserved the last <strong>five months</strong> (September 2024 to January 2025) for testing.</p>
+<p class="kicker">Method</p>
+<h2>Turning a price series into text</h2>
+<p>I designed a tokeniser that turns a price series into a sequence of words. Every three minutes, I calculated the percentage change from the previous close and assigned it a word based on its historical rank.</p>
+<dl class="sample" aria-label="Four consecutive three-minute returns and their words on 1 September 2024">
+<div><dt>−0.153%</dt><dd><code>fear</code></dd></div>
+<div><dt>+0.052%</dt><dd><code>up</code></dd></div>
+<div><dt>−0.045%</dt><dd><code>down</code></dd></div>
+<div><dt>−0.016%</dt><dd><code>flat</code></dd></div>
+</dl>
+<p>These four changes came from 1 September 2024. I kept the words in time order and passed only the resulting text to BERT. Each two-hour sequence contained 40 words, one for every three minutes.</p>
+<p class="note">I used BTC/USDT perpetual futures prices from January 2020 to August 2024 for training and validation (56 months) and September 2024 to January 2025 for testing (five months).</p>
 </div></section>
 
 <section class="alt" id="encoding"><div class="wrap">
-<p class="kicker">Data preparation</p>
-<h2>How 41 closing prices became 40 words</h2>
-<p>I took a closing price every three minutes for two hours, including the starting price. That gave me <strong>41 prices and 40 changes</strong> (120 minutes ÷ 3 minutes per change).</p>
-<p>I calculated the percentage change between each pair of consecutive prices. I then ranked three-minute changes in the training data and used the 10th, 30th, 70th and 90th percentiles to divide them into five groups. Each group got one word.</p>
-<div class="table-scroll"><table class="metrics">
-<caption>I used the same cutoffs for training and testing. The table shows rounded values and examples from 1 September.</caption>
-<thead><tr><th scope="col">Word</th><th scope="col">Three-minute price change</th><th scope="col" class="distribution">Training percentile</th><th scope="col">Example</th></tr></thead>
+<p class="kicker">Tokenisation</p>
+<h2>How I assigned each word</h2>
+<p>I sorted all three-minute returns in the training data from the largest fall to the largest rise. I chose the <strong>10th, 30th, 70th and 90th percentiles</strong> as cutoffs. This put the middle 40% in <code>flat</code>, the next 20% on either side in <code>down</code> or <code>up</code>, and the outer 10% at each end in <code>fear</code> or <code>greed</code>.</p>
+<div class="table-scroll"><table class="metrics vocabulary">
+<caption>I kept these cutoffs fixed for testing. The table shows rounded values.</caption>
+<thead><tr><th scope="col">Word</th><th scope="col">Historical rank</th><th scope="col">Three-minute change</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>fear</code></th><td>Below −0.1424%</td><td class="distribution">Bottom 10%</td><td>−0.153%</td></tr>
-<tr><th scope="row"><code>down</code></th><td>−0.1424% to below −0.0440%</td><td class="distribution">10th to 30th</td><td>−0.045%</td></tr>
-<tr><th scope="row"><code>flat</code></th><td>−0.0440% to below +0.0443%</td><td class="distribution">30th to 70th</td><td>−0.016%</td></tr>
-<tr><th scope="row"><code>up</code></th><td>+0.0443% to below +0.1438%</td><td class="distribution">70th to 90th</td><td>+0.052%</td></tr>
-<tr><th scope="row"><code>greed</code></th><td>+0.1438% or above</td><td class="distribution">Top 10%</td><td>+0.413%</td></tr>
+<tr><th scope="row"><code>fear</code></th><td>Bottom 10%</td><td>Below −0.1424%</td></tr>
+<tr><th scope="row"><code>down</code></th><td>10th–30th percentile</td><td>−0.1424% to below −0.0440%</td></tr>
+<tr><th scope="row"><code>flat</code></th><td>30th–70th percentile</td><td>−0.0440% to below +0.0443%</td></tr>
+<tr><th scope="row"><code>up</code></th><td>70th–90th percentile</td><td>+0.0443% to below +0.1438%</td></tr>
+<tr><th scope="row"><code>greed</code></th><td>Top 10%</td><td>+0.1438% or above</td></tr>
 </tbody></table></div>
 <div id="example">
-<h3>The first four words on 1 September</h3>
-<p>From 13:15 to 13:18 UTC, the price fell from 58,056.9 to 57,967.9 USDT. Dividing the 89.0 USDT drop by 58,056.9 gives a return of <strong>−0.153%</strong>. That falls in the lowest 10% of training returns, so the first word was <code>fear</code>.</p>
-<p>The next three changes were +0.052%, −0.045% and −0.016%, giving <code>up</code>, <code>down</code> and <code>flat</code>. I repeated the same calculation for the remaining 36 intervals and passed all 40 words to BERT in order.</p>
+<h3>Two price paths with the same net change</h3>
+<p>From 13:15 to 13:18 UTC on 1 September, the price fell from 58,056.9 to 57,967.9 USDT. That <strong>−0.153%</strong> return ranked near the 9th percentile, so the first word was <code>fear</code>. The next return, <strong>+0.052%</strong>, ranked near the 72nd percentile and became <code>up</code>.</p>
+<p>Both examples below ended down 0.24% after two hours. The words show how differently the price moved along the way.</p>
 <figure class="data-figure word-example" aria-labelledby="figure-title">
 <div class="caption-row">
-<h3 id="figure-title">The 40 words BERT received</h3>
+<h3 id="figure-title">What BERT read</h3>
 <div class="days" role="group" aria-label="Compare two examples" hidden>
 <button type="button" aria-pressed="true">1 Sep 2024</button>
 <button type="button" aria-pressed="false">4 Sep 2024</button>
 </div>
 </div>
-<p class="intro" id="read-guide">Select a word to see the two closing prices and the percentage change that produced it.</p>
+<p class="intro" id="read-guide">Select a word or a point on the chart to see the price change and its historical rank.</p>
 <div class="price-plot" role="img" aria-label="On 1 September, the price fell to 57,476.4 USDT at 14:15 and then recovered. It ended the two hours down 0.24%.">
 <span class="tick" style="top:0%">58,200</span>
 <span class="tick" style="top:25%">58,000</span>
@@ -171,7 +191,7 @@ h1 .unit { white-space: nowrap; }
 <strong id="count">Word 1 of 40</strong>
 <span class="at">13:15–13:18 UTC</span>
 <span class="quotes">58,056.9 → 57,967.9 USDT</span>
-<span class="result"><span>−0.153%</span> → <code>fear</code></span>
+<span class="result"><span>−0.153%</span><span class="band">bottom 10%</span><code>fear</code></span>
 </div>
 <div class="sequence" aria-label="All 40 words in time order" aria-describedby="read-guide">
 <code>fear</code>
@@ -221,39 +241,34 @@ h1 .unit { white-space: nowrap; }
 </div></section>
 
 <section id="models"><div class="wrap">
-<p class="kicker">Model training</p>
-<h2>How BERT learned to classify the next move</h2>
-<p>Each sequence needed one label for the price change that followed it. I ranked these changes and labelled the bottom 7.5% and top 7.5% as <strong>large moves</strong>. In the training data this meant a fall of more than <strong>0.494%</strong> or a rise of at least <strong>0.502%</strong>. I labelled everything in between as a small move.</p>
-<p>Small moves made up 85% of the training data. I repeated examples of large rises and falls until the two classes were equally common. The test data retained the original frequencies.</p>
-<h3>Training five models and combining their predictions</h3>
-<p>I kept the pretrained weights of BERT-base fixed. I trained small layers called adapters to interpret the 40 words in context. A classification layer used that information to predict a large or small move.</p>
-<p>For <strong>five-fold cross-validation</strong>, I split the training data into five groups. I trained on four groups and validated on the fifth, taking turns until each group had served as the validation set. The five resulting models each cast one vote per test sequence. A prediction needed at least three votes.</p>
-<h3>Checking the forecast against actual prices</h3>
-<p>On 1 September, the input ended at <strong>15:15 UTC</strong>. All five models predicted a large move. From the next close at 15:18 to the close at 15:48, the price rose from 57,864.8 to 58,231.5 USDT. The <strong>+0.634%</strong> change exceeded the +0.502% cutoff, so the prediction was correct.</p>
-<p>On 4 September, the models unanimously predicted a small move. The price fell just <strong>0.009%</strong> in the following 30-minute period. The two inputs had the same net change, but the models distinguished between them.</p>
-<details><summary>How the training and test intervals were measured</summary>
-<p>I started a new training sequence every 30 minutes. The training script used the first and tenth closing prices after each sequence to calculate the label. Those ten observations span 27 minutes.</p>
-<p>For the rolling test, I advanced the input by three minutes at a time and compared the first and eleventh subsequent closes, exactly 30 minutes apart. I kept the training cutoffs. Only the difference between those two prices determined the outcome, so a temporary spike followed by a reversal could count as a small move.</p>
-</details>
+<p class="kicker">Prediction target</p>
+<h2>Why did a move of about 0.5% count as large?</h2>
+<p>I ranked the net price changes that followed the 81,835 training sequences. I labelled the <strong>bottom 7.5% and top 7.5%</strong> as large moves in either direction. The middle 85% were small moves.</p>
+<p>The 7.5th percentile was <strong>−0.494%</strong> and the 92.5th was <strong>+0.502%</strong>. Both round to a move of about <strong>0.5%</strong>. I used the unrounded cutoffs for testing.</p>
+<p class="note">I measured each move from the first close after the input sequence. The training script compared the first and tenth closes (27 minutes apart). The test compared the first and eleventh (30 minutes apart).</p>
+<h3>Training BERT</h3>
+<p>I balanced the training data by repeating examples of large rises and falls. I kept BERT’s pretrained weights fixed and trained adapters and a classification head to predict a large or small move from the words.</p>
+<p>For five-fold cross-validation, I split the data into five groups. Each model trained on four groups and used a different group for validation. On the test set, at least three of the five models had to agree on the forecast.</p>
+<h3>What happened after the two examples?</h3>
+<p>On <strong>1 September</strong>, all five models predicted a large move. From 15:18 to 15:48 UTC, the price rose <strong>0.634%</strong>, above the upper cutoff. On <strong>4 September</strong>, all five predicted a small move. From 10:03 to 10:33 UTC, the price fell just <strong>0.009%</strong>.</p>
 </div></section>
 
 <section class="alt" id="results"><div class="wrap">
 <p class="kicker">Results · September 2024 – January 2025</p>
-<h2>How often did the models identify a large move?</h2>
-<p>The majority vote correctly classified <strong>73.7%</strong> of all test periods. The models identified <strong>5,718 of the 8,993</strong> periods in which Bitcoin moved by roughly 0.5% or more.</p>
+<h2>How well did the words predict large moves?</h2>
+<p>Large moves occurred in <strong>12.3%</strong> of all test periods and in <strong>26.3%</strong> of the periods the models flagged. The models identified <strong>5,718 of the 8,993</strong> large moves.</p>
 <div class="table-scroll"><table class="metrics results-table">
-<caption>I evaluated 73,389 forecasts. Precision and recall refer to large moves in either direction.</caption>
+<caption>I evaluated 73,389 forecasts over five months. The test set kept the original proportions of large and small moves.</caption>
 <thead><tr><th scope="col">Metric</th><th scope="col">What it measures</th><th scope="col" class="number">Count</th><th scope="col" class="number">Result</th></tr></thead>
 <tbody>
 <tr><th scope="row">Accuracy</th><td>How often was the predicted size correct?</td><td class="number ratio">54,057 of 73,389</td><td class="number" data-total="54,057 of 73,389">73.7%</td></tr>
 <tr><th scope="row">Recall</th><td>Of all large moves, how many did the models identify?</td><td class="number ratio">5,718 of 8,993</td><td class="number" data-total="5,718 of 8,993">63.6%</td></tr>
 <tr><th scope="row">Precision</th><td>When the models predicted a large move, how often did one occur?</td><td class="number ratio">5,718 of 21,775</td><td class="number" data-total="5,718 of 21,775">26.3%</td></tr>
 </tbody></table></div>
-<p>Across the full test set, roughly <strong>one in eight</strong> periods had a large move (12.3%). When the models predicted a large move, that figure rose to about <strong>one in four</strong> (26.3%).</p>
-<p class="note">I made a new forecast every three minutes, so one price swing could appear in several 30-minute periods.</p>
+<p class="note">Training windows started 30 minutes apart. I made a test forecast every three minutes, so several forecasts could cover the same price swing.</p>
 <details><summary>How well did the models predict direction?</summary>
-<p>I trained two additional classifiers with the same five-fold procedure. One predicted a rise above the upper cutoff and the other a fall below the lower cutoff. They often responded to the same price patterns. Of the 22,180 periods in which the first predicted a large rise, the second also predicted a large fall in 21,464 (96.8%).</p>
-<p>On 1 September, both direction classifiers gave a positive prediction. The sequence helped identify a large move, but the votes did not resolve its direction.</p>
+<p>I also trained separate classifiers for large rises and large falls. They often flagged the same periods. Of 22,180 predicted rises, 21,464 (96.8%) coincided with a predicted fall.</p>
+<p>On 1 September, for example, both classifiers flagged a move, leaving its direction unclear.</p>
 <div class="table-scroll"><table class="metrics">
 <caption>Each row measures precision and recall for the named outcome.</caption>
 <thead><tr><th scope="col">Outcome</th><th class="number" scope="col">Accuracy</th><th class="number" scope="col">Precision</th><th class="number" scope="col">Recall</th></tr></thead>
@@ -460,6 +475,8 @@ h1 .unit { white-space: nowrap; }
   const chart = frame.querySelector('.price-plot');
   const sequence = frame.querySelector('.sequence');
   const dates = frame.querySelectorAll('.days button');
+  const ranks = new Map(Array.from(document.querySelectorAll('.vocabulary tbody tr'),
+    row => [row.cells[0].textContent, row.cells[1].textContent.toLowerCase()]));
   const fmt = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   const value = (price, example) => 200 * (example.top - price) / example.span;
   const time = (start, i) => {
@@ -504,6 +521,7 @@ h1 .unit { white-space: nowrap; }
     frame.querySelector('.at').textContent = interval + ' UTC';
     frame.querySelector('.quotes').textContent = fmt.format(a) + ' → ' + fmt.format(b) + ' USDT';
     frame.querySelector('.result span').textContent = (change < 0 ? '−' : '+') + Math.abs(change).toFixed(3) + '%';
+    frame.querySelector('.result .band').textContent = ranks.get(ex.words[index]);
     frame.querySelector('.result code').textContent = ex.words[index];
     const line = chart.querySelector('.highlight');
     chart.querySelectorAll('.dot').forEach((dot, k) => {

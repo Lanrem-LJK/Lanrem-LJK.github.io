@@ -53,7 +53,7 @@
 <a href="#model">Model</a>
 <a href="#results">Results</a>
 <a href="#thesis">Master’s thesis</a>
-<a href="../../Paper/Metal_Binding_CLS.pdf">Report</a>
+<a href="../../Paper/Metal_Binding_CLS.pdf">Report (PDF)</a>
 </nav>
 <header class="hero"><div class="wrap">
 <p class="eyebrow">Research project · University of Bern · September 2024 – January 2025</p>
@@ -78,26 +78,23 @@
 
 <section class="alt" id="dataset"><div class="wrap">
 <p class="kicker">Dataset construction</p>
-<h2>Four chain identifiers can represent one sequence</h2>
-<p>We combined records from MAHOMES, MEBIPred and M-Ionic, updated obsolete Protein Data Bank (PDB) identifiers and retrieved the corresponding amino acid sequences. We removed duplicate identifiers and excluded records with conflicting labels.</p>
-<p>Even after this cleanup, different identifiers could give the model exactly the same input. For example, chains A, B, C and D of <a href="https://www.rcsb.org/structure/1AO0" target="_blank" rel="noopener">PDB entry 1AO0</a> all have the same 459 amino acids in the same order. All four appeared in our training data as metal-binding examples.</p>
-<p>We used MMseqs2 to group related chains at a 90% sequence identity threshold. By reserving whole clusters for testing, we kept members of the same cluster together. We selected smaller clusters for the test set so that a few frequently repeated sequences would have less influence on the evaluation.</p>
+<h2>Quality control and test set selection</h2>
+<p>We combined chain-level annotations from MAHOMES, MEBIPred and M-Ionic. We excluded records with obsolete Protein Data Bank (PDB) identifiers, removed duplicate chain records and retrieved the amino acid sequences for 73,725 chains.</p>
+<p>We clustered the chains with MMseqs2 at a 90% sequence identity threshold. We reserved entire clusters containing a total of 7,371 chains for testing and used the remaining clusters for training and validation.</p>
+<p>Because the model used only the amino acid sequence, we required a consistent metal-binding label for each distinct sequence. We excluded 3,847 records associated with 324 sequences that had conflicting labels. The final dataset contained 69,878 labeled chains.</p>
 <figure class="data-figure sequences" aria-labelledby="sequence-title">
-<h3 id="sequence-title">How many different sequences did the model see?</h3>
-<div class="legend"><span><span class="key original"></span>One record per distinct sequence</span><span><span class="key added"></span>Additional copies</span></div>
+<h3 id="sequence-title">Distinct amino acid sequences in each dataset</h3>
+<div class="legend"><span><span class="key original"></span>One record per distinct sequence</span><span><span class="key added"></span>Additional chains with the same sequence</span></div>
 <div class="coverage">
 <span>Training and validation</span>
-<div class="track" role="img" aria-label="33.19% distinct, 41,763 additional copies"><span class="original" style="width:33.1867%"></span><span class="added" style="width:66.8133%"></span></div>
+<div class="track" role="img" aria-label="20,744 distinct sequences across 62,507 chain records"><span class="original" style="width:33.1867%"></span><span class="added" style="width:66.8133%"></span></div>
 <span class="total"><b>20,744</b> of 62,507</span>
 <span>Test</span>
-<div class="track" role="img" aria-label="99.97% distinct, two additional copies"><span class="original" style="width:99.9729%"></span><span class="added" style="width:0.0271%"></span></div>
+<div class="track" role="img" aria-label="7,369 distinct sequences across 7,371 chain records"><span class="original" style="width:99.9729%"></span><span class="added" style="width:0.0271%"></span></div>
 <span class="total"><b>7,369</b> of 7,371</span>
 </div>
-<figcaption>Each bar represents all chain records in that partition. Counting exact amino acid strings once leaves about a third of the training and validation records and all but two test records. No exact sequence appeared in both partitions.</figcaption>
+<figcaption>We compared the full amino acid sequences across sets and confirmed that no test sequence appeared in the training or validation data.</figcaption>
 </figure>
-<details><summary>How we handled conflicting annotations</summary>
-<p class="note">The merged collection contained 73,725 chain records. We found 324 distinct sequences that appeared under both labels. Removing all 3,847 records associated with those sequences left 69,878 labeled chains. These counts refer to the final labeled data used in this study.</p>
-</details>
 </div></section>
 
 <section id="model"><div class="wrap">

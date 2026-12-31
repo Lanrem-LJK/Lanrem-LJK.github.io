@@ -14,17 +14,53 @@
 .unit { white-space: nowrap; }
 .hero .subtitle { max-width: 765px; }
 .hero .subtitle strong { color: var(--ink); font-weight: 600; }
-#encoding .table-scroll { margin: 20px 0; }
-#encoding td, .results-table td, .results-table th { font-variant-numeric: tabular-nums; }
-#encoding td:last-child, #encoding th:last-child { text-align:right; }
-#encoding td:nth-child(2) { white-space: nowrap; }
-#encoding .vocabulary th[scope="row"] code { color:#223459; }
-#background .sample { display:grid; grid-template-columns:repeat(4,1fr); text-align:center; max-width:610px; margin:18px 0; gap:6px; font-variant-numeric:tabular-nums; }
-.sample > div { padding:9px 2px; background:var(--paper); border:1px solid var(--line); border-radius:6px; }
-.sample dt { font-size:14px; color:var(--muted); }
-.sample dd { margin:2px 0 0; }
-.sample code { background:transparent; font-size:16px; font-weight:600; color:var(--accent); padding:0; }
+.results-table td, .results-table th { font-variant-numeric:tabular-nums; }
 #background .note { margin-top:15px; }
+.sample, .rank-figure { margin:22px 0; font-variant-numeric:tabular-nums; }
+.sample .intro, .rank-figure .intro { font-size:14px; margin-bottom:15px; }
+.excerpt { table-layout:fixed; }
+.excerpt :is(th,td) { padding:9px 4px; text-align:center; white-space:nowrap; }
+.excerpt thead th { font-weight:500; }
+.excerpt tr > :first-child { text-align:left; width:17%; padding-left:12px; }
+.excerpt tbody tr:last-child :is(th,td) { border-bottom:0; }
+.excerpt code { font-weight:600; color:#244782; background:transparent; padding:0; font-size:14px; }
+.sample figcaption { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 20px; padding:13px 12px 0; margin-top:0; border-top:1px solid var(--line); font-size:14px; }
+.sample figcaption span { font-weight:500; color:var(--ink); }
+.sample figcaption code { font-size:15px; color:var(--accent); background:none; padding:0; font-weight:600; }
+.rank-axis { margin:20px 0 0; }
+.direction { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:9px; }
+.direction span:first-child { color:#99432f; }
+.direction span:last-child { color:#20549c; }
+.bands { display:grid; grid-template-columns:10% 20% 40% 20% 10%; position:relative; }
+.bands button {
+  background:var(--band); color:var(--label); border:0; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; gap:5px; font:inherit; font-size:13px; min-width:0;
+  padding:12px 0; line-height:1.4; cursor:pointer; position:relative; touch-action:manipulation;
+}
+.bands button:nth-child(1) { --band:#a64731; --label:#fff; border-radius:5px 0 0 5px; }
+.bands button:nth-child(2) { --band:#f9dfd6; --label:#83311f; }
+.bands button:nth-child(3) { --band:#eef0f5; --label:#414c60; }
+.bands button:nth-child(4) { --band:#dbe9ff; --label:#1e478d; }
+.bands button:nth-child(5) { --band:#285ba9; --label:#fff; border-radius:0 5px 5px 0; }
+.bands button code { color:inherit; font-size:16px; font-weight:600; padding:0; background:transparent; }
+.bands button:hover { filter:brightness(.96); }
+.bands button[aria-pressed="true"] { box-shadow:inset 0 -4px currentColor; }
+.bands button:focus-visible { z-index:1; outline:2px solid var(--ink); outline-offset:3px; }
+.boundaries { position:relative; height:69px; font-size:13px; color:var(--muted); }
+.boundary { position:absolute; display:flex; flex-direction:column; align-items:center; width:0; white-space:nowrap; line-height:1.5; }
+.boundary::before { content:""; display:block; width:1px; height:8px; margin-bottom:3px; background:#7b8599; }
+.boundaries b { display:block; color:var(--ink); font-size:15px; font-weight:600; }
+.bands::after { content:""; position:absolute; left:var(--rank,85.964%); top:-1px; width:11px; height:11px;
+  border:2px solid white; border-radius:50%; background:#1b263d; box-shadow:0 0 0 1px #1b263d; transform:translate(-50%,-50%); pointer-events:none; }
+.rank-result { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; border-top:1px solid var(--line); margin:0; padding-top:13px; font-size:15px; }
+.rank-time { color:var(--muted); font-size:14px; }
+.rank-prices { margin:0 14px; font-size:14px; }
+.rank-mapping { display:flex; align-items:baseline; white-space:nowrap; gap:8px; }
+.rank-value { font-weight:600; }
+.rank-result .rank-change::after, .rank-result .rank-value::after { content:" →"; margin-left:6px; color:var(--muted); font-weight:400; }
+.rank-result code { font-size:15px; color:var(--accent); font-weight:600; }
+.rank-figure figcaption { margin-top:8px; }
+
 #models .note { margin:10px 0 0; }
 .readout .result .band { font-weight:400; color:var(--muted); }
 .readout .result .band::before, .readout .result .band::after { content:" → "; }
@@ -83,26 +119,87 @@
   .price-plot .time.quarter { display:none; }
   .sequence button { font-size:13px; }
   .readout { font-size:13px; }
-  #encoding .vocabulary td, #encoding .vocabulary th { padding:10px 4px; }
-  #encoding .vocabulary td:last-child { text-wrap:balance; }
-  #encoding .vocabulary td:nth-child(2) { white-space:normal; }
-  .sample dt { font-size:13px; }
-  .sample code { font-size:14px; }
   .results-table td, .results-table th { padding:10px 5px; }
   .results-table { overflow-wrap:normal; }
 }
 @media(max-width:365px) {
-  #encoding .metrics td, #encoding .metrics th { font-size:12px; padding-inline:3px; }
-  #background .sample { gap:4px; }
-  .sample dt { font-size:12px; }
-  .sample code { font-size:13px; }
   .readout .result { font-size:12px; }
   .sequence button { font-size:12px; }
   #results .metrics td, #results .metrics th { font-size:12px; padding-inline:3px; }
   #results .metrics th.number { white-space:normal; }
   .actions .btn { font-size:13px; padding-inline:12px; }
 }
+@media(max-width:760px) {
+  .rank-result { gap:6px 14px; }
+  .rank-prices { margin:0; }
+  .rank-mapping { flex-basis:100%; }
+}
+@media(max-width:640px) {
+  .excerpt { display:grid; grid-template-columns:auto repeat(3,1fr); font-size:13px; }
+  .excerpt :is(thead,tbody,tr) { display:contents; }
+  .excerpt tr > :is(th,td) { grid-column:var(--column); grid-row:var(--row); text-align:center; padding:8px 3px; }
+  .excerpt thead tr { --column:1; }
+  .excerpt tbody tr:first-child { --column:2; }
+  .excerpt tbody tr:nth-child(2) { --column:3; }
+  .excerpt tbody tr:last-child { --column:4; }
+  .excerpt tr > :first-child { --row:1; background:var(--soft); font-size:12px; font-weight:600; padding:8px 4px; width:auto; text-align:center; }
+  .excerpt tr > :nth-child(2) { --row:2; }
+  .excerpt tr > :nth-child(3) { --row:3; }
+  .excerpt tr > :nth-child(4) { --row:4; }
+  .excerpt tr > :nth-child(5) { --row:5; }
+  .excerpt tr > :nth-child(6) { --row:6; }
+  .excerpt thead th:not(:first-child) { background:none; font-weight:400; }
+  .excerpt tbody tr:last-child :is(th,td) { border-bottom:1px solid var(--line); }
+  .excerpt code { font-size:13px; }
+  .sample figcaption { border:0; padding:10px 0 0; gap:3px 11px; }
+  .sample figcaption code { font-size:13px; }
+  .direction { font-size:12px; }
+  .bands button { font-size:12px; padding:10px 0; }
+  .bands button code { font-size:13px; }
+  .bands::after { width:9px; height:9px; }
+  .boundaries b { font-size:14px; }
+  .boundaries { font-size:12px; height:65px; }
+  .rank-result { gap:5px; font-size:14px; }
+  .rank-result { column-gap:12px; }
+  .rank-time, .rank-prices { font-size:13px; }
+  .rank-result code { font-size:14px; }
+}
+@media(max-width:505px) {
+  .bands button { font-size:11px; }
+  .bands button code { font-size:12px; }
+  .bands button:nth-child(5) code { letter-spacing:-.04em; }
+  .boundaries { font-size:11px; }
+  .direction { font-size:11px; }
+  .bands button { color:var(--ink); background:transparent; padding:5px 0 8px; gap:18px; }
+  .bands button::before { content:""; position:absolute; top:25px; left:0; right:0; height:10px; background:var(--band); }
+  .bands button[aria-pressed="true"] { box-shadow:none; }
+  .bands button[aria-pressed="true"]::before { box-shadow:inset 0 -2px #1b263d; }
+  .bands button:first-child code { transform:translateX(1px); }
+  .bands button:last-child code { transform:translateX(-5px); }
+  .bands::after { top:30px; }
+  .direction { margin-bottom:1px; }
+  .boundary::before { height:6px; margin-bottom:1px; }
+  .boundaries { height:56px; }
+}
+@media(max-width:365px) {
+  .excerpt, .excerpt code { font-size:12px; }
+  .excerpt tr > :first-child { font-size:11px; padding-inline:2px; }
+  .direction { font-size:10.5px; }
+  .bands button code { font-size:11px; }
+  .bands button:last-child code { transform:translateX(-6px); }
+  .boundaries b { font-size:13px; }
+  .rank-time { flex-basis:100%; }
+}
+@media(max-width:385px) {
+  .boundaries { height:73px; }
+  .cutoff { font-size:11px; }
+  .boundary:first-child b, .boundary:last-child b { margin-bottom:16px; }
+}
+
 @media(forced-colors:active) {
+  .bands button { border:1px solid ButtonText; }
+  .bands button[aria-pressed="true"] { border:3px solid Highlight; }
+  .bands::after { background:CanvasText; border-color:Canvas; forced-color-adjust:none; }
   .sequence button[aria-checked="true"] { outline:2px solid Highlight; }
 }
 </style>
@@ -122,31 +219,63 @@
 <p class="subtitle">Can BERT predict a large Bitcoin price move over the next <strong class="unit">30 minutes</strong> using only <strong>two hours of price changes encoded as words</strong>?</p>
 <div class="meta"><p>Jingkai LAN · BTC/USDT perpetual futures</p></div>
 <div class="actions">
-<a class="btn" href="#example">Explore the example</a>
+<a class="btn" href="#encoding">Explore the five words</a>
 <a class="btn secondary" href="#results">Test results</a>
 </div>
 </div></header>
 <main>
 <section id="background"><div class="wrap">
 <p class="kicker">Method</p>
-<h2>Turning a price series into text</h2>
-<p>I designed a tokeniser that turns a price series into a sequence of words. Every three minutes, I calculated the percentage change from the previous close and assigned it a word based on its historical rank.</p>
-<dl class="sample" aria-label="Four consecutive three-minute returns and their words on 1 September 2024">
-<div><dt>−0.153%</dt><dd><code>fear</code></dd></div>
-<div><dt>+0.052%</dt><dd><code>up</code></dd></div>
-<div><dt>−0.045%</dt><dd><code>down</code></dd></div>
-<div><dt>−0.016%</dt><dd><code>flat</code></dd></div>
-</dl>
-<p>These four changes came from 1 September 2024. I kept the words in time order and passed only the resulting text to BERT. Each two-hour sequence contained 40 words, one for every three minutes.</p>
+<h2>Turning a price series into a text classification task</h2>
+<p>I used natural language processing (NLP) to test whether the order of Bitcoin price changes could help predict the size of the next move. I designed a tokeniser that turned each two-hour price series into a sequence of words.</p>
+<p>I sampled <strong>41 closing prices</strong> at three-minute intervals. For each pair of consecutive prices, I divided the change by the earlier price to get a three-minute return. I then assigned one of five words based on its historical percentile.</p>
+<figure class="data-figure sample" aria-labelledby="sample-title">
+<h3 id="sample-title">Five consecutive changes on 1 September 2024</h3>
+<p class="intro">Words 12–16 of the two-hour sequence, in time order. Each time marks the end of a three-minute interval.</p>
+<table class="excerpt" aria-labelledby="sample-title">
+<thead><tr><th scope="col">Time (UTC)</th><th scope="col">13:51</th><th scope="col">13:54</th><th scope="col">13:57</th><th scope="col">14:00</th><th scope="col">14:03</th></tr></thead>
+<tbody>
+<tr><th scope="row">Change</th><td>−0.053%</td><td>+0.413%</td><td>+0.111%</td><td>+0.023%</td><td>−0.199%</td></tr>
+<tr><th scope="row">Percentile</th><td>27.0</td><td>98.7</td><td>86.0</td><td>61.3</td><td>5.8</td></tr>
+<tr><th scope="row">Word</th><td><code>down</code></td><td><code>greed</code></td><td><code>up</code></td><td><code>flat</code></td><td><code>fear</code></td></tr>
+</tbody>
+</table>
+<figcaption><span>BERT input</span> <code>… down greed up flat fear …</code></figcaption>
+</figure>
+<p>I gave BERT only the <strong>40 words in time order</strong>. BERT could then read each word in context, distinguishing a run of falls from a fall followed by a rebound. I trained it to predict one label for the entire sequence, either <strong>large</strong> or <strong>small</strong>, based on the move that followed.</p>
 <p class="note">I used BTC/USDT perpetual futures prices from January 2020 to August 2024 for training and validation (56 months) and September 2024 to January 2025 for testing (five months).</p>
 </div></section>
 
 <section class="alt" id="encoding"><div class="wrap">
 <p class="kicker">Tokenisation</p>
-<h2>How I assigned each word</h2>
-<p>I sorted all three-minute returns in the training data from the largest fall to the largest rise. I chose the <strong>10th, 30th, 70th and 90th percentiles</strong> as cutoffs. This put the middle 40% in <code>flat</code>, the next 20% on either side in <code>down</code> or <code>up</code>, and the outer 10% at each end in <code>fear</code> or <code>greed</code>.</p>
+<h2>How a percentile determines the word</h2>
+<p>I sorted all three-minute returns in the training data from the largest fall to the largest rise. A <strong>percentile</strong> describes a return’s position in that list. For example, the <strong>+0.111%</strong> return at 13:57 was near the <strong>86th percentile</strong>. That means about 86% of historical returns were at or below +0.111%.</p>
+<p>I set the boundaries at the <strong>10th, 30th, 70th and 90th percentiles</strong>. The example falls between the 70th and 90th, so it became <code>up</code>. The middle 40% became <code>flat</code>, covering both small falls and small rises. I kept the cutoffs fixed for testing.</p>
+<figure class="data-figure rank-figure" aria-labelledby="rank-title">
+<h3 id="rank-title">Percentile of the three-minute return</h3>
+<p class="intro" id="rank-help">Each band shows its share of historical returns. Select a word to locate its example on the axis.</p>
+<div class="rank-axis">
+<div class="direction" aria-hidden="true"><span>← Larger falls</span><span>Little change</span><span>Larger rises →</span></div>
+<div class="bands" role="group" aria-label="Five words in order of historical return" aria-describedby="rank-help">
+<button type="button" data-index="15" aria-label="fear, bottom 10%" aria-pressed="false"><code>fear</code><span>10%</span></button>
+<button type="button" data-index="11" aria-label="down, 10th to 30th percentile" aria-pressed="false"><code>down</code><span>20%</span></button>
+<button type="button" data-index="14" aria-label="flat, 30th to 70th percentile" aria-pressed="false"><code>flat</code><span>40%</span></button>
+<button type="button" data-index="13" aria-label="up, 70th to 90th percentile" aria-pressed="true"><code>up</code><span>20%</span></button>
+<button type="button" data-index="12" aria-label="greed, top 10%" aria-pressed="false"><code>greed</code><span>10%</span></button>
+</div>
+<div class="boundaries">
+<span class="boundary" style="left:10%"><b>P10</b><span class="cutoff">−0.1424%</span></span>
+<span class="boundary" style="left:30%"><b>P30</b><span class="cutoff">−0.0440%</span></span>
+<span class="boundary" style="left:70%"><b>P70</b><span class="cutoff">+0.0443%</span></span>
+<span class="boundary" style="left:90%"><b>P90</b><span class="cutoff">+0.1438%</span></span>
+</div>
+</div>
+<p class="rank-result" aria-live="polite" aria-atomic="true"><span class="rank-time">13:54–13:57 UTC</span><span class="rank-prices">58,058.8 → 58,123.3 USDT</span><span class="rank-mapping"><span class="rank-change">+0.111%</span><span class="rank-value">P86.0</span><code>up</code></span></p>
+<figcaption>The dot marks the selected return. P10 means the 10th percentile. The percentages below the axis are the price changes at each cutoff.</figcaption>
+</figure>
+<details class="ranges"><summary>Price ranges for all five words</summary>
 <div class="table-scroll"><table class="metrics vocabulary">
-<caption>I kept these cutoffs fixed for testing. The table shows rounded values.</caption>
+<caption>Each interval includes its lower cutoff. Values are rounded.</caption>
 <thead><tr><th scope="col">Word</th><th scope="col">Historical rank</th><th scope="col">Three-minute change</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>fear</code></th><td>Bottom 10%</td><td>Below −0.1424%</td></tr>
@@ -155,10 +284,11 @@
 <tr><th scope="row"><code>up</code></th><td>70th–90th percentile</td><td>+0.0443% to below +0.1438%</td></tr>
 <tr><th scope="row"><code>greed</code></th><td>Top 10%</td><td>+0.1438% or above</td></tr>
 </tbody></table></div>
+</details>
 <div id="example">
-<h3>Two price paths with the same net change</h3>
-<p>From 13:15 to 13:18 UTC on 1 September, the price fell from 58,056.9 to 57,967.9 USDT. That <strong>−0.153%</strong> return ranked near the 9th percentile, so the first word was <code>fear</code>. The next return, <strong>+0.052%</strong>, ranked near the 72nd percentile and became <code>up</code>.</p>
-<p>Both examples below ended down 0.24% after two hours. The words show how differently the price moved along the way.</p>
+<h3>What does the word order capture?</h3>
+<p>In both two-hour examples below, Bitcoin ended down 0.24%. On 1 September a drop of 0.546% was followed by a rise of 0.524%, giving <code>fear</code> then <code>greed</code>. On 4 September, 22 of the 40 words were <code>flat</code>.</p>
+
 <figure class="data-figure word-example" aria-labelledby="figure-title">
 <div class="caption-row">
 <h3 id="figure-title">What BERT read</h3>
@@ -167,7 +297,7 @@
 <button type="button" aria-pressed="false">4 Sep 2024</button>
 </div>
 </div>
-<p class="intro" id="read-guide">Select a word or a point on the chart to see the price change and its historical rank.</p>
+<p class="intro" id="read-guide">Select a word or a point on the chart to see the change and its percentile in the training data.</p>
 <div class="price-plot" role="img" aria-label="On 1 September, the price fell to 57,476.4 USDT at 14:15 and then recovered. It ended the two hours down 0.24%.">
 <span class="tick" style="top:0%">58,200</span>
 <span class="tick" style="top:25%">58,000</span>
@@ -191,7 +321,7 @@
 <strong id="count">Word 1 of 40</strong>
 <span class="at">13:15–13:18 UTC</span>
 <span class="quotes">58,056.9 → 57,967.9 USDT</span>
-<span class="result"><span>−0.153%</span><span class="band">bottom 10%</span><code>fear</code></span>
+<span class="result"><span>−0.153%</span><span class="band">P9.0</span><code>fear</code></span>
 </div>
 <div class="sequence" aria-label="All 40 words in time order" aria-describedby="read-guide">
 <code>fear</code>
@@ -246,8 +376,8 @@
 <p>I ranked the net price changes that followed the 81,835 training sequences. I labelled the <strong>bottom 7.5% and top 7.5%</strong> as large moves in either direction. The middle 85% were small moves.</p>
 <p>The 7.5th percentile was <strong>−0.494%</strong> and the 92.5th was <strong>+0.502%</strong>. Both round to a move of about <strong>0.5%</strong>. I used the unrounded cutoffs for testing.</p>
 <p class="note">I measured each move from the first close after the input sequence. The training script compared the first and tenth closes (27 minutes apart). The test compared the first and eleventh (30 minutes apart).</p>
-<h3>Training BERT</h3>
-<p>I balanced the training data by repeating examples of large rises and falls. I kept BERT’s pretrained weights fixed and trained adapters and a classification head to predict a large or small move from the words.</p>
+<h3>Training BERT to classify each sequence</h3>
+<p>I paired each 40-word sequence with the label for the move that followed it. I balanced the two classes by repeating examples of large rises and falls. With BERT’s pretrained weights fixed, I trained adapters and a classification head to predict one label for the whole sequence.</p>
 <p>For five-fold cross-validation, I split the data into five groups. Each model trained on four groups and used a different group for validation. On the test set, at least three of the five models had to agree on the forecast.</p>
 <h3>What happened after the two examples?</h3>
 <p>On <strong>1 September</strong>, all five models predicted a large move. From 15:18 to 15:48 UTC, the price rose <strong>0.634%</strong>, above the upper cutoff. On <strong>4 September</strong>, all five predicted a small move. From 10:03 to 10:33 UTC, the price fell just <strong>0.009%</strong>.</p>
@@ -375,6 +505,12 @@
       "top": 58200,
       "span": 800,
       "start": 795,
+      "percentiles": [
+        8.967, 72.448, 29.763, 41.748, 21.908, 78.07, 30.433, 15.726, 86.451, 3.735,
+        81.802, 26.954, 98.679, 85.964, 61.335, 5.838, 34.849, 4.284, 11.537, 0.66,
+        99.253, 34.374, 10.89, 57.688, 63.161, 96.642, 76.775, 93.489, 18.155, 23.988,
+        95.686, 2.159, 19.732, 75.495, 41.818, 77.156, 73.358, 91.221, 39.018, 10.571
+      ],
       "alt": "On 1 September, the price fell to 57,476.4 USDT at 14:15 and then recovered. It ended the two hours down 0.24%.",
       "summary": "On 1 September, 12 of the 40 changes fell in the two extreme groups, fear and greed."
     },
@@ -467,6 +603,12 @@
       "top": 56900,
       "span": 400,
       "start": 480,
+      "percentiles": [
+        65.325, 38.958, 56.618, 15.009, 63.671, 80.985, 57.887, 56.346, 38.579, 89.712,
+        78.927, 6.212, 26.85, 18.658, 48.568, 70.723, 41.669, 54.552, 74.093, 69.66,
+        77.074, 45.625, 11.169, 58.399, 36.031, 20.221, 60.722, 83.64, 37.772, 46.821,
+        65.399, 20.907, 21.155, 76.734, 81.21, 31.446, 9.641, 39.822, 40.146, 33.279
+      ],
       "alt": "On 4 September, the price stayed within 0.26% of its starting value and ended the two hours down 0.24%.",
       "summary": "On 4 September, 2 of the 40 changes fell in the two extreme groups, fear and greed."
     }
@@ -475,8 +617,10 @@
   const chart = frame.querySelector('.price-plot');
   const sequence = frame.querySelector('.sequence');
   const dates = frame.querySelectorAll('.days button');
-  const ranks = new Map(Array.from(document.querySelectorAll('.vocabulary tbody tr'),
-    row => [row.cells[0].textContent, row.cells[1].textContent.toLowerCase()]));
+  // Percentile ranks were calculated from the pooled three-minute training returns.
+  const bands = document.querySelector('.bands');
+  const rankResult = document.querySelector('.rank-result');
+  const formatChange = change => (change < 0 ? '−' : '+') + Math.abs(change).toFixed(3) + '%';
   const fmt = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   const value = (price, example) => 200 * (example.top - price) / example.span;
   const time = (start, i) => {
@@ -484,6 +628,25 @@
     const pad = n => String(n).padStart(2, '0');
     return pad(Math.floor(t / 60)) + ':' + pad(t % 60);
   };
+  function showBand(button) {
+    const i = Number(button.dataset.index);
+    const {prices, percentiles, words, start} = examples[0];
+    const change = 100 * (prices[i + 1] - prices[i]) / prices[i];
+    for (const item of bands.children) {
+      item.setAttribute('aria-pressed', String(item === button));
+    }
+    bands.style.setProperty('--rank', percentiles[i] + '%');
+    rankResult.querySelector('.rank-time').textContent = time(start, i) + '–' + time(start, i + 1) + ' UTC';
+    rankResult.querySelector('.rank-prices').textContent = fmt.format(prices[i]) + ' → ' + fmt.format(prices[i + 1]) + ' USDT';
+    rankResult.querySelector('.rank-change').textContent = formatChange(change);
+    rankResult.querySelector('.rank-value').textContent = 'P' + percentiles[i].toFixed(1);
+    rankResult.querySelector('code').textContent = words[i];
+  }
+  for (const button of bands.children) {
+    button.addEventListener('click', () => showBand(button));
+  }
+  showBand(bands.querySelector('[aria-pressed="true"]'));
+
   let current = 0;
   let position = 0;
   sequence.setAttribute('role', 'radiogroup');
@@ -520,8 +683,8 @@
     frame.querySelector('#count').textContent = 'Word ' + (index + 1) + ' of 40';
     frame.querySelector('.at').textContent = interval + ' UTC';
     frame.querySelector('.quotes').textContent = fmt.format(a) + ' → ' + fmt.format(b) + ' USDT';
-    frame.querySelector('.result span').textContent = (change < 0 ? '−' : '+') + Math.abs(change).toFixed(3) + '%';
-    frame.querySelector('.result .band').textContent = ranks.get(ex.words[index]);
+    frame.querySelector('.result span').textContent = formatChange(change);
+    frame.querySelector('.result .band').textContent = 'P' + ex.percentiles[index].toFixed(1);
     frame.querySelector('.result code').textContent = ex.words[index];
     const line = chart.querySelector('.highlight');
     chart.querySelectorAll('.dot').forEach((dot, k) => {
